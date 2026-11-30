@@ -31,10 +31,10 @@ If your handler was registered with `MapTicker<T>`, schedule by type instead of 
 await timeTicker.AddAsync<CleanupJob>(
     executionTime: DateTime.UtcNow.AddHours(1));
 
-// With typed payload
+// With a typed payload for the current customer
 await timeTicker.AddAsync<EmailJob, EmailPayload>(
     DateTime.UtcNow.AddMinutes(2),
-    new EmailPayload { To = "user@example.com" });
+    new EmailPayload { To = customer.Email });
 ```
 
 ---
