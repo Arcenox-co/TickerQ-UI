@@ -1,88 +1,53 @@
-import Link from "next/link";
-import { ChevronDown } from "lucide-react";
-
-const linkClass = "font-medium text-teal-700 underline decoration-teal-700/30 underline-offset-4 hover:decoration-current focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-600 dark:text-teal-400 dark:decoration-teal-400/30";
+import Link from 'next/link';
+import { ChevronDown } from 'lucide-react';
 
 const questions = [
   {
-    question: "Do I need a separate scheduling server?",
-    answer: (
-      <>
-        No. TickerQ runs inside your ASP.NET Core application or .NET worker service,
-        using your existing dependency injection. You can also separate your job
-        producers and workers around a shared persistent store. See {" "}
-        <Link href="/docs/5.x/what-is-tickerq" className={linkClass}>how TickerQ fits together</Link>.
-      </>
-    ),
+    question: 'Where does the scheduler run?',
+    answer: 'TickerQ runs in an ASP.NET Core application or a .NET worker service and uses its dependency injection container. The dashboard and gRPC worker endpoint can share the same ASP.NET Core host.',
+    href: '/docs/5.x/what-is-tickerq', link: 'How TickerQ works',
   },
   {
-    question: "Which databases can I use?",
-    answer: (
-      <>
-        Use <Link href="/docs/5.x/entity-framework" className={linkClass}>EF Core</Link> with
-        SQL Server, PostgreSQL, or SQLite, or choose {" "}
-        <Link href="/docs/5.x/mongodb" className={linkClass}>MongoDB</Link> or {" "}
-        <Link href="/docs/5.x/redis" className={linkClass}>Redis</Link>.
-        In-memory storage is available for local development; it does not retain
-        jobs across process restarts.
-      </>
-    ),
+    question: 'When should I use the .NET SDK?',
+    answer: 'Register a C# function in the scheduler to run it in that process. Use TickerQ.SDK when a separate .NET service should own and execute the function. It registers with the scheduler over an outbound gRPC connection.',
+    href: '/docs/5.x/guides/sdk-workers#register-a-net-function', link: '.NET worker setup',
   },
   {
-    question: "Can my company use TickerQ for free?",
-    answer: (
-      <>
-        Eligible companies with consolidated gross revenue below $5M USD qualify
-        for a free Community license. Eligible individuals, nonprofits, and
-        educational users can qualify too. The agreement’s control-group rules
-        apply, and eligibility is reassessed annually. Read the {" "}
-        <Link href="/docs/5.x/getting-started/licensing" className={linkClass}>licensing guide</Link> before choosing a plan.
-      </>
-    ),
+    question: 'Can one workflow use multiple languages?',
+    answer: 'Yes. Start a chain with a local C# function or a registered worker function, then add steps from other workers. A child can read its parent’s result. The worker guide walks through passing a Node.js result to Python.',
+    href: '/docs/5.x/guides/sdk-workers', link: 'Try a cross-language chain',
   },
   {
-    question: "How do I upgrade from an earlier release?",
-    answer: (
-      <>
-        Follow the <Link href="/docs/5.x/getting-started/migration" className={linkClass}>5.x upgrade guide</Link> for
-        certificate setup, API changes, and storage migrations. Test against a
-        copy of your data before rollout; updating the packages does not migrate
-        an existing database. Earlier artifacts keep their original license terms.
-      </>
-    ),
+    question: 'How does a dashboard script differ from a Node.js worker?',
+    answer: 'TickerQ.Scripting runs published JavaScript in the scheduler. Use a Node.js SDK worker when your code needs its own deployment, npm dependencies, or access to services in another process.',
+    href: '/docs/5.x/guides/scripting', link: 'Dashboard scripting guide',
   },
   {
-    question: "Do I have to use AI or connect external services?",
-    answer: (
-      <>
-        No. The scheduler and dashboard run in your application. The {" "}
-        <Link href="/docs/5.x/dashboard/ai-assistant" className={linkClass}>AI assistant</Link> uses
-        a model provider you configure, and sends it the runtime data inspected
-        during a conversation. {" "}
-        <Link href="/docs/5.x/integrations" className={linkClass}>Slack, Teams, and webhook integrations</Link> are
-        optional too.
-      </>
-    ),
+    question: 'What happens if a workflow step fails?',
+    answer: 'Each step keeps its own state and retry policy. Inspect its request, result, and logs in the dashboard. A failed step can be retried while completed parents keep their execution history.',
+    href: '/docs/5.x/guides/job-chaining', link: 'Retries and job chains',
+  },
+  {
+    question: 'Do I need external services for monitoring or AI?',
+    answer: 'The scheduler and dashboard run in your application. Enable integrations to send Slack, Teams, or webhook messages. The optional AI assistant uses the model provider you configure and sends it the runtime data inspected during a conversation.',
+    href: '/docs/5.x/dashboard/ai-assistant', link: 'Configure the AI assistant',
   },
 ];
 
 export function HomeFaq() {
   return (
-    <section className="mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-20" aria-labelledby="faq-heading">
-      <div className="grid gap-8 lg:grid-cols-[0.7fr_1.3fr] lg:gap-20">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-teal-700 dark:text-teal-400">Common questions</p>
-          <h2 id="faq-heading" className="mt-4 max-w-sm text-3xl font-semibold tracking-tight sm:text-4xl">Before you get started.</h2>
-          <p className="mt-5 max-w-sm text-base leading-relaxed text-fd-muted-foreground">A few practical details about running TickerQ in your application.</p>
-        </div>
+    <section className="mx-auto max-w-6xl px-5 py-12 sm:px-8 sm:py-16" aria-labelledby="faq-heading">
+      <div className="grid gap-6 lg:grid-cols-[0.7fr_1.3fr] lg:gap-16">
+        <h2 id="faq-heading" className="text-3xl font-semibold tracking-tight sm:text-4xl">Frequently asked questions</h2>
         <div className="divide-y divide-fd-border border-y border-fd-border">
-          {questions.map(({ question, answer }) => (
+          {questions.map(({ question, answer, href, link }) => (
             <details key={question} className="group">
-              <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-5 py-5 text-base font-medium transition-colors hover:text-teal-700 focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-600 dark:hover:text-teal-400 [&::-webkit-details-marker]:hidden">
-                <span>{question}</span>
-                <ChevronDown className="size-4 shrink-0 text-fd-muted-foreground transition-transform motion-reduce:transition-none group-open:rotate-180 group-open:text-teal-700 dark:group-open:text-teal-400" aria-hidden />
+              <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-4 text-base font-medium hover:text-teal-700 focus-visible:outline-2 focus-visible:outline-teal-600 dark:hover:text-teal-400 [&::-webkit-details-marker]:hidden">
+                {question}<ChevronDown aria-hidden="true" className="size-4 shrink-0 group-open:rotate-180" />
               </summary>
-              <p className="pb-6 pr-2 text-sm leading-7 text-fd-muted-foreground sm:pr-9">{answer}</p>
+              <p className="pb-5 text-base leading-7 text-fd-muted-foreground">{answer}{' '}
+                <Link href={href} className="font-medium text-teal-700 underline underline-offset-4 dark:text-teal-400">{link}</Link>
+              </p>
             </details>
           ))}
         </div>

@@ -41,6 +41,12 @@ Heartbeats are partitioned by `ApplicationNamespace`. Two applications sharing a
 
 Inactive node records and completed command records are pruned after approximately one day. The active/offline threshold is shorter and is based on heartbeat freshness; retention does not imply that an old node is still reachable.
 
+## SDK workers on the Nodes page
+
+With direct SDK workers enabled, the Nodes page also lists registered Node.js, .NET, and Python workers and their functions. A worker opens its stream to one Core replica. A peer can acquire a scheduled job and relay it to that connection. Disconnected registrations remain visible until replaced or Core restarts. Job details retain the durable dispatch history.
+
+Use a distinct `NodeIdentifier` for each Core that participates in SDK peer routing. The peer address is a direct gRPC endpoint, configured separately from `AdvertisedDashboardUrl`. See [operating SDK workers](/docs/5.x/guides/worker-operations) for the two-replica setup and recovery procedure.
+
 ## Cross-node cancellation
 
 Cancellation from the dashboard or from `RequestCancellationAsync` on the time and cron managers first signals a matching execution in the responding process. Only when nothing local matched does TickerQ route the request to the owning process. It does not make an HTTP call to that process; it writes a short-lived command into the shared operational store:

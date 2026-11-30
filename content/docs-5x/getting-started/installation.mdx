@@ -7,7 +7,16 @@ Install `TickerQ` in the application that declares and runs your functions. Add 
 
 ## Select a version
 
-Choose a published `10.5.x` version for .NET 10, `9.5.x` for .NET 9, or `8.5.x` for .NET 8. Install the **same full version** of all TickerQ packages. Include the preview suffix if that is the release you are evaluating.
+For direct SDK workers and dashboard scripting, use the [x.6.0 release](https://github.com/Arcenox-co/TickerQ/releases/tag/v10.6.0). Install the **same full version** of the TickerQ NuGet packages in each application.
+
+| .NET target | NuGet version |
+| --- | --- |
+| .NET 8 | `8.6.0` |
+| .NET 9 | `9.6.0` |
+| .NET 10 | `10.6.0` |
+| .NET 11 | `11.6.0` |
+
+Install the [Node.js and Python SDKs](/docs/5.x/guides/sdk-workers#install-the-worker-sdk) in their worker projects using npm or pip.
 
 The commands below use `VERSION` as a placeholder. Replace it with the published version you selected from [NuGet](https://www.nuget.org/packages/TickerQ#versions-body-tab); do not paste the placeholder literally. An unqualified install can select a different release line.
 
@@ -24,6 +33,9 @@ dotnet add package TickerQ.Dashboard --version VERSION
 | `TickerQ.MongoDB` | MongoDB operational storage |
 | `TickerQ.Caching.StackExchangeRedis` | Redis operational storage or Redis support alongside an operational provider |
 | `TickerQ.Dashboard` | Embedded web dashboard |
+| `TickerQ.RemoteExecutor` | Host the direct gRPC endpoint for [SDK workers](/docs/5.x/guides/sdk-workers) in the Core application |
+| `TickerQ.SDK` | Connect a .NET worker process to Core using its [worker identity and credential](/docs/5.x/guides/sdk-workers) |
+| `TickerQ.Scripting` | Run [JavaScript functions authored in the dashboard](/docs/5.x/guides/scripting) |
 | `TickerQ.Integrations` | Slack, Teams, custom webhooks, and monitoring |
 | `TickerQ.Instrumentation.OpenTelemetry` | Job execution tracing and optional metric export; see the [instrumentation guide](/docs/5.x/opentelemetry) |
 

@@ -35,10 +35,10 @@ export function LandingNavbar(props: ComponentProps<"header">) {
         props.className,
       )}
     >
-      <div className="mx-auto  flex h-14 w-full max-w-[var(--fd-layout-width)] items-center justify-between gap-3 px-4">
+      <div className="mx-auto flex h-14 w-full max-w-[var(--fd-layout-width)] items-center justify-between gap-2 px-3 sm:gap-3 sm:px-4">
         <nav
           aria-label="Primary"
-          className="flex min-w-0 flex-1 items-center gap-3 overflow-x-auto sm:gap-6 md:gap-8 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="flex min-w-0 flex-1 items-center gap-2 min-[420px]:gap-3 overflow-x-auto sm:gap-6 md:gap-8 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           <Link
             href="/"
@@ -53,12 +53,14 @@ export function LandingNavbar(props: ComponentProps<"header">) {
               className="size-6"
               unoptimized
             />
-            <span className="font-semibold tracking-tight">{appName}</span>
+            <span className="max-[389px]:sr-only font-semibold tracking-tight">{appName}</span>
           </Link>
 
           <Link href="/docs/5.x" className={cn(navLinkClass, "shrink-0")}>
-            5.x docs
+            Docs
           </Link>
+          <Link href="/#workflows" className={cn(navLinkClass, "hidden shrink-0 xl:inline-flex")}>Workflows</Link>
+          <Link href="/#sdk-examples" className={cn(navLinkClass, "hidden shrink-0 xl:inline-flex")}>SDKs</Link>
           <Link href="/docs/5.x/changelog" className={cn(navLinkClass, "shrink-0")}>
             Changelog
           </Link>
