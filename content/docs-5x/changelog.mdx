@@ -6,11 +6,13 @@ description: "What's new, what's fixed, and what to check before upgrading Ticke
 
 import { ReleaseFeed } from '@/components/docs/release-feed';
 
-Follow the latest features, improvements, and fixes across the `10.5.x`, `9.5.x`, and `8.5.x` package lines. Release notes are published on [GitHub Releases](https://github.com/Arcenox-co/TickerQ/releases) and shown here automatically, newest first.
+Find current release notes on [GitHub Releases](https://github.com/Arcenox-co/TickerQ/releases). The feed below lists releases from the earlier x.5.x package lines.
 
 ## x.6.0 SDK workers and dashboard scripting
 
 The [x.6.0 release](https://github.com/Arcenox-co/TickerQ/releases/tag/v10.6.0) provides .NET packages for .NET 8, 9, 10, and 11. The worker SDKs are also available on [npm](https://www.npmjs.com/package/@tickerq/sdk) and [PyPI](https://pypi.org/project/tickerq-sdk/0.1.0/).
+
+**Before upgrading an EF Core application**, generate and apply the migration from the x.6.0 model. Verify that the database contains `TickerQPromises` before starting the upgraded app. [Review the storage upgrade checklist](/docs/5.x/guides/storage-upgrade#add-sdk-worker-and-script-storage).
 
 - Connect [Node.js, .NET, or Python workers](/docs/5.x/guides/sdk-workers) to Core over gRPC. Schedule their functions from the dashboard or combine them in one chain.
 - Use [worker run history](/docs/5.x/guides/worker-operations#inspect-rerun-or-reconcile-a-job) to inspect the exact request for a dispatch, review retries, and reconcile an unknown outcome.

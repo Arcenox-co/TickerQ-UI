@@ -68,7 +68,7 @@ export async function getLLMText(page: InferPageType<typeof source>) {
   const version = page.url === '/docs/5.x' || page.url.startsWith('/docs/5.x/') ? '5.x' : 'legacy';
   return `# ${page.data.title} (${page.url})
 
-Documentation: ${docsVersions[version].label}. ${version === '5.x' ? 'Functional line 5.x covers 10.5.x, 9.5.x, and 8.5.x.' : 'Earlier releases; do not use these examples for the commercial 5.x line.'}
+Documentation: ${docsVersions[version].label}. ${version === '5.x' ? 'See [package versions by .NET target](https://tickerq.net/docs/5.x/getting-started/installation#select-a-version).' : 'Earlier releases; do not use these examples for the commercial 5.x line.'}
 
 ${processed}`;
 }

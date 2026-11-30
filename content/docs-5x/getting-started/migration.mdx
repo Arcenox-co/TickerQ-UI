@@ -38,6 +38,8 @@ Treat the commercial 5.x line as an application upgrade. Updating a package refe
 
 ## Storage is application-owned
 
+For an x.6.0 upgrade, generate and apply your application’s EF Core migration before starting the upgraded app. Verify that the resulting schema contains `TickerQPromises`. EF Core startup fails if that table is missing. [Review the x.6.0 schema changes](/docs/5.x/guides/storage-upgrade#add-sdk-worker-and-script-storage).
+
 Do not copy another application's migration history into your database, run `EnsureCreated` as an upgrade, or mark all legacy rows as belonging to one app without verifying their owner.
 
 The [storage upgrade reference](/docs/5.x/guides/storage-upgrade) covers required columns, indexes, legacy ownership mapping, interrupted activation, and rollback limits for each provider. Follow it before starting the new scheduler against existing data.
