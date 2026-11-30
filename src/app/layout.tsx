@@ -46,6 +46,23 @@ export default function Layout({ children }: LayoutProps<'/'>) {
       className={`${geistSans.variable} ${geistMono.variable}`}
       suppressHydrationWarning
     >
+      <head>
+        <script
+          id="tickerq-docs-campaign"
+          dangerouslySetInnerHTML={{ __html: `
+            if (location.hostname === 'tickerq.net' || location.hostname === 'www.tickerq.net') {
+              window.dataLayer = window.dataLayer || [];
+              window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
+              window.gtag('js', new Date());
+
+              const script = document.createElement('script');
+              script.async = true;
+              script.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-WW7TKTHL';
+              document.head.appendChild(script);
+            }
+          ` }}
+        />
+      </head>
       <Body>
         <RootProvider theme={{ disableTransitionOnChange: false }} search={{ SearchDialog: VersionedSearchDialog }}>
           {children}
