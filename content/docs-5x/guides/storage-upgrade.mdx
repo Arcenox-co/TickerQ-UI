@@ -14,7 +14,7 @@ The upgrade is additive, but it is not schema-optional. Install the required sch
 | --- | --- |
 | Starting with an empty store | [Provider setup](/docs/5.x/getting-started/installation) and [application identity](/docs/5.x/guides/configuration); legacy adoption is unnecessary |
 | Upgrading an existing durable store | [Rollout sequence](#recommended-rollout), then your provider below |
-| Enabling direct workers, edited occurrence reruns, or scripts | [SDK worker and script storage](#add-sdk-worker-and-script-storage) |
+| Upgrading an EF Core store to x.6.0 | [Required tables for promises, workers, and scripts](#add-sdk-worker-and-script-storage) |
 | Enabling schedule policies or late-start rules | [Schedule policy storage](#add-schedule-policy-storage) |
 | Taking ownership of old code-defined crons | [Explicit legacy ownership migration](#explicit-legacy-ownership-migration) |
 | Moving all namespace-less runtime data to one owner | [Runtime partition adoption](#explicit-legacy-runtime-partition-adoption) |
@@ -23,10 +23,11 @@ Provider references: [EF Core](#entity-framework-core) · [MongoDB](#mongodb) ·
 
 ## Add SDK worker and script storage
 
-Generate an application-owned EF Core migration from the updated model. Review the following additions and apply the migration before starting the upgraded Core replicas.
+If your app owns its EF Core migrations, generate and apply the migration from the x.6.0 model before starting the upgraded app. Check that it includes `TickerQPromises`. EF Core startup fails if that table is missing. Review the resulting schema against the following additions.
 
 | Schema change | What it stores |
 | --- | --- |
+| `TickerQPromises` | One row per promise, including settings, dismissals, lease, and recent findings. See [Promises storage](/docs/5.x/guides/promises#storage). |
 | `TickerQWorkerRuns` | Per-dispatch request snapshots and worker run history, including uncertain outcomes and reconciliation |
 | `CronTickerOccurrences.RequestOverride` | Nullable request bytes for an individual rerun. Existing occurrences continue to inherit their cron definition’s request. |
 | `TickerQScripts` | Script drafts, published versions, and shared JavaScript libraries |
