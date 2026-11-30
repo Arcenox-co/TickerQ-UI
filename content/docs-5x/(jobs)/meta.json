@@ -5,6 +5,8 @@
     "---Define functions---",
     "../guides/defining-jobs",
     "../guides/function-registration",
+    "../guides/sdk-workers",
+    "../guides/scripting",
     "../guides/requests-results",
     "../guides/managers",
     "---Schedule and execute---",

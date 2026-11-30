@@ -6,6 +6,7 @@
     "../guides/configuration",
     "../guides/scheduler",
     "../dashboard/clustering",
+    "../guides/worker-operations",
     "---Deploy---",
     "../guides/native-aot",
     "---Observe---",

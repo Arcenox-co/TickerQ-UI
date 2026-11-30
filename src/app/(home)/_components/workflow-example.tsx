@@ -10,9 +10,9 @@ const scenarios = {
   recovery: { label: 'Recovered', state: 'Done', title: 'Recovery confirmed', text: 'A later run of the final step succeeds. With recovery messages enabled, the monitor sends an update that the deadline incident has cleared.', time: '08:12', alert: false },
 } as const;
 const steps = [
-  { name: 'Fetch orders', functionName: 'Orders.Fetch', icon: Database },
-  { name: 'Generate invoices', functionName: 'Invoices.Generate', icon: FileText },
-  { name: 'Send emails', functionName: 'Invoices.Send', icon: Send },
+  { name: 'Fetch orders', functionName: 'Orders.Fetch', runtime: 'C# in the scheduler', icon: Database },
+  { name: 'Generate invoices', functionName: 'Invoices.Generate', runtime: 'Python SDK', icon: FileText },
+  { name: 'Send emails', functionName: 'Invoices.Send', runtime: 'Node.js SDK', icon: Send },
 ];
 
 export function WorkflowExample() {
@@ -20,13 +20,12 @@ export function WorkflowExample() {
   const scenario = scenarios[selected];
   const panelId = useId();
   return (
-    <section className="mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-20" aria-labelledby="workflow-heading">
+    <section id="workflows" className="mx-auto max-w-6xl scroll-mt-16 px-5 py-12 sm:px-8 sm:py-16" aria-labelledby="workflow-heading">
       <div className="mb-8 grid gap-4 md:grid-cols-2 md:items-end md:gap-12">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-teal-700 dark:text-teal-400">From task to workflow</p>
-          <h2 id="workflow-heading" className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">One schedule.<br />Every step in view.</h2>
+          <h2 id="workflow-heading" className="text-3xl font-semibold tracking-tight sm:text-4xl">A daily invoice workflow</h2>
         </div>
-        <p className="max-w-lg text-base leading-7 text-fd-muted-foreground">Take a daily invoicing run. Fetch the orders, generate the invoices, then send them. Follow the whole chain and monitor the step that confirms the work is finished.</p>
+        <p className="max-w-lg text-base leading-7 text-fd-muted-foreground">At 07:00, a C# job fetches orders. A Python worker generates the invoices, then a Node.js worker emails them. See how the dashboard tracks the 08:00 delivery deadline.</p>
       </div>
       <div className="overflow-hidden rounded-2xl border border-fd-border bg-fd-muted/25">
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-fd-border px-5 py-4 sm:px-7">
@@ -39,12 +38,13 @@ export function WorkflowExample() {
           </div>
           <div id={panelId}>
             <ol className="grid gap-3 md:grid-cols-3 md:gap-7">
-              {steps.map(({ name, functionName, icon: Icon }, index) => {
+              {steps.map(({ name, functionName, runtime, icon: Icon }, index) => {
                 const failed = index === 2 && scenario.alert;
                 return <li key={name} className="relative">
                   <div className={`rounded-xl border bg-fd-background p-5 ${failed ? 'border-rose-600/40' : 'border-fd-border'}`}>
                     <div className="mb-5 flex items-center justify-between gap-2"><Icon className="size-5 text-fd-muted-foreground" aria-hidden /><span className={`inline-flex items-center gap-1.5 text-xs font-medium ${failed ? 'text-rose-700 dark:text-rose-300' : 'text-teal-700 dark:text-teal-300'}`}>{failed ? <CircleAlert className="size-3.5" aria-hidden /> : <Check className="size-3.5" aria-hidden />}{failed ? 'Failed' : 'Done'}</span></div>
-                    <h3 className="font-semibold">{name}</h3><p className="mt-1.5 break-all font-mono text-xs text-fd-muted-foreground">{functionName}</p>
+                    <h3 className="font-semibold">{name}</h3><p className="mt-1.5 text-sm text-fd-muted-foreground">{runtime}</p>
+                    <code className="mt-3 block break-all text-xs text-fd-muted-foreground">{functionName}</code>
                   </div>
                   {index < steps.length - 1 && <><ArrowRight className="absolute -right-5 top-1/2 hidden size-3.5 -translate-y-1/2 text-fd-muted-foreground md:block" aria-hidden /><ArrowDown className="mx-auto mt-3 size-4 text-fd-muted-foreground md:hidden" aria-hidden /></>}
                 </li>;
@@ -61,7 +61,7 @@ export function WorkflowExample() {
         </div>
       </div>
       <div className="mt-5 flex flex-wrap items-center justify-between gap-3 text-sm">
-        <p className="text-fd-muted-foreground">A parent finishing is one step. The chain view shows the rest.</p>
+        <p className="text-fd-muted-foreground">Each step has its own result, logs, and retry history.</p>
         <Link href="/docs/5.x/guides/recurring-chains" className="inline-flex items-center gap-1.5 font-medium text-teal-700 hover:underline dark:text-teal-400">Build your first workflow <ArrowRight className="size-4" aria-hidden /></Link>
       </div>
     </section>

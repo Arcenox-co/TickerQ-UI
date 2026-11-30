@@ -1,0 +1,94 @@
+---
+title: "Dashboard scripting"
+description: "Write, test, and publish a JavaScript job from the Scripts page and give it reusable request defaults."
+---
+
+Use a dashboard script for a job that operators need to change between application deployments. A published script appears in the function picker for time jobs, cron schedules, and chain steps. It runs inside the TickerQ host. For a handler that needs Node.js packages or a separate process, use an [SDK worker](/docs/5.x/guides/sdk-workers).
+
+This walkthrough uses the x.6.0 release of [TickerQ.Scripting](https://www.nuget.org/packages/TickerQ.Scripting) and the matching TickerQ dashboard. See [package selection](/docs/5.x/getting-started/installation#select-a-version) for your .NET target.
+
+## Enable the Scripts page
+
+Reference `TickerQ.Scripting` in each scheduler host that will execute scripts. The example uses an existing host authorization policy named `SchedulerOperators` for dashboard access. Within that policy, the `Operators` role grants permission to manage scripts.
+
+```csharp
+using TickerQ.Dashboard.DependencyInjection;
+using TickerQ.DependencyInjection;
+using TickerQ.Scripting.DependencyInjection;
+
+builder.Services.AddTickerQ(options =>
+{
+    options.AddScripting();
+    options.AddDashboard(dashboard =>
+    {
+        dashboard.WithHostAuthentication("SchedulerOperators");
+        dashboard.AllowScriptManagement(http => http.User.IsInRole("Operators"));
+    });
+});
+```
+
+With the built-in dashboard login, use the dashboard identity in `http.Items["auth.username"]` for the permission check. By default, dashboard users can read scripts. Creating, test-running, editing, and publishing require script management permission, a writable dashboard and an active license. Grant the permission to people you trust to deploy code in the scheduler. See [dashboard authorization](/docs/5.x/dashboard/authorization).
+
+With EF Core, apply your application's migration for `TickerQScripts` before starting the host. Use durable storage if scripts and libraries must survive a restart or be shared across replicas. See the [storage upgrade reference](/docs/5.x/guides/storage-upgrade#add-sdk-worker-and-script-storage).
+
+## Create a queue-depth check
+
+Open **Scripts → New script**, enter `Scripts.QueueDepth` and choose **Create draft**. In the editor's request section, choose **Fields**. Use **Add field** for each row below. Turn on **Required field** and **Use a default value** for each field. Turn on **Request required** so jobs must supply the payload.
+
+| Name | Type | Default value |
+| --- | --- | --- |
+| `metric` | Text | `queue-depth` |
+| `value` | Number | `120` |
+| `warnAbove` | Number | `100` |
+| `failAbove` | Number | `500` |
+
+Expand **Starting request values** to check the payload. The defaults belong to the script's request contract and prefill new request forms. Someone scheduling one job can change its value. For an older schema that already has examples, choose **Use examples as defaults**, then save and publish the draft. **Advanced JSON** lets you edit nested objects, arrays, or constraints that the field editor cannot represent.
+
+Paste the following in the source editor.
+
+```js
+function run(ctx) {
+  const { metric, value, warnAbove, failAbove } = ctx.request;
+  if (value >= failAbove) {
+    throw new Error(metric + ' reached its failure threshold at ' + value);
+  }
+
+  const status = value >= warnAbove ? 'warning' : 'ok';
+  if (status === 'warning') {
+    ctx.log.warn(metric + ' is above its warning threshold: ' + value);
+  }
+  ctx.setResult({ metric, value, status });
+}
+```
+
+Choose **Validate**, then **Test run** with the starting request. At `120` the test logs a warning and returns the result below. Change `value` to `500` and test again to see the failure before publishing.
+
+```json
+{ "metric": "queue-depth", "value": 120, "status": "warning" }
+```
+
+A test executes the draft currently in the editor and shows its logs without creating a scheduled job. If your script calls an external service, the call is real during a test. Use `ctx.isTestRun` to choose a safe test path.
+
+## Publish and schedule
+
+1. Choose **Save draft**, then **Publish**. Saving an edit to a previously published script lets jobs continue to use the published version while you test the draft.
+2. In **Time Tickers**, create a job and choose `Scripts.QueueDepth`. Review the starting request, schedule the job, then open its result and execution log. To check the queue repeatedly, create a cron schedule and select the same function.
+3. To change the behavior, edit and publish a new draft. To return to an earlier version, use **Restore to draft**, test it, then publish it. The default history retains the source of the last ten published versions.
+
+Every Core replica polls the operational store for updates, every five seconds by default. A queued job runs the version available when execution starts. A published request schema change can invalidate the stored contract fingerprint of pending jobs. Review pending jobs before changing the schema.
+
+**Disable** keeps the function registered and makes executions fail as disabled. Check schedules and chains that reference it before disabling or deleting the script.
+
+## What a script can access
+
+Each run gets a fresh JavaScript engine. The host sets limits for execution time, memory, statements, and recursion. The default timeout is 30 seconds.
+
+| Task | API |
+| --- | --- |
+| Read a request or upstream result | `ctx.request`, `ctx.hasParentResult`, `ctx.parentResult` |
+| Write execution logs | `ctx.log.debug`, `ctx.log.info`, `ctx.log.warn`, `ctx.log.error` |
+| Report progress or publish a result | `ctx.progress(percent, message)`, `ctx.setResult(value)` |
+| Honor cancellation | `ctx.throwIfCancelled()` or `ctx.cancelled` |
+| Make an HTTP call | Add a trusted hostname to `scripting.HttpAllowedHosts` inside `AddScripting` to enable `ctx.http.fetch`. A listed hostname also allows its subdomains. |
+
+Scripts have access to JavaScript built-ins and the globals their libraries expose. To share a helper, upload a single-file UMD or IIFE build on **Libraries** and select it in the script's library list. Libraries load in the selected order. Module imports, Node.js APIs, and CLR access are unavailable in the embedded engine.

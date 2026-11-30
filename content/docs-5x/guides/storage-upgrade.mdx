@@ -14,11 +14,24 @@ The upgrade is additive, but it is not schema-optional. Install the required sch
 | --- | --- |
 | Starting with an empty store | [Provider setup](/docs/5.x/getting-started/installation) and [application identity](/docs/5.x/guides/configuration); legacy adoption is unnecessary |
 | Upgrading an existing durable store | [Rollout sequence](#recommended-rollout), then your provider below |
+| Enabling direct workers, edited occurrence reruns, or scripts | [SDK worker and script storage](#add-sdk-worker-and-script-storage) |
 | Enabling schedule policies or late-start rules | [Schedule policy storage](#add-schedule-policy-storage) |
 | Taking ownership of old code-defined crons | [Explicit legacy ownership migration](#explicit-legacy-ownership-migration) |
 | Moving all namespace-less runtime data to one owner | [Runtime partition adoption](#explicit-legacy-runtime-partition-adoption) |
 
 Provider references: [EF Core](#entity-framework-core) · [MongoDB](#mongodb) · [Redis](#redis) · [In-memory](#in-memory-provider). Finish with the [verification checklist](#verification-checklist).
+
+## Add SDK worker and script storage
+
+Generate an application-owned EF Core migration from the updated model. Review the following additions and apply the migration before starting the upgraded Core replicas.
+
+| Schema change | What it stores |
+| --- | --- |
+| `TickerQWorkerRuns` | Per-dispatch request snapshots and worker run history, including uncertain outcomes and reconciliation |
+| `CronTickerOccurrences.RequestOverride` | Nullable request bytes for an individual rerun. Existing occurrences continue to inherit their cron definition’s request. |
+| `TickerQScripts` | Script drafts, published versions, and shared JavaScript libraries |
+
+If your application maps TickerQ entities by hand, include `TickerQScriptConfigurations` in your EF model when enabling scripting. Redis and MongoDB use their native storage for scripts and worker run history. See [worker operations](/docs/5.x/guides/worker-operations) and [dashboard scripting](/docs/5.x/guides/scripting) for runtime configuration.
 
 ## Add schedule policy storage
 
