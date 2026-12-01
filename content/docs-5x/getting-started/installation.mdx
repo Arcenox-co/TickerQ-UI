@@ -7,23 +7,23 @@ Install `TickerQ` in the application that declares and runs your functions. Add 
 
 ## Select a version
 
-For direct SDK workers and dashboard scripting, use the [x.6.0 release](https://github.com/Arcenox-co/TickerQ/releases/tag/v10.6.0). Install the **same full version** of the TickerQ NuGet packages in each application.
+Match the major version of each TickerQ NuGet package to your .NET target. Use the same full version for Core, the dashboard, and any TickerQ providers in that application.
 
-| .NET target | NuGet version |
+| .NET target | Stable NuGet version |
 | --- | --- |
-| .NET 8 | `8.6.0` |
-| .NET 9 | `9.6.0` |
-| .NET 10 | `10.6.0` |
-| .NET 11 | `11.6.0` |
+| .NET 8 | `TICKERQ_VERSION_NET8` |
+| .NET 9 | `TICKERQ_VERSION_NET9` |
+| .NET 10 | `TICKERQ_VERSION_NET10` |
+| .NET 11 | `TICKERQ_VERSION_NET11` |
 
-Install the [Node.js and Python SDKs](/docs/5.x/guides/sdk-workers#install-the-worker-sdk) in their worker projects using npm or pip.
-
-The commands below use `VERSION` as a placeholder. Replace it with the published version you selected from [NuGet](https://www.nuget.org/packages/TickerQ#versions-body-tab); do not paste the placeholder literally. An unqualified install can select a different release line.
+For a .NET 10 host, install Core with the first command. Run the second if you want the dashboard.
 
 ```sh
-dotnet add package TickerQ --version VERSION
-dotnet add package TickerQ.Dashboard --version VERSION
+dotnet add package TickerQ --version TICKERQ_VERSION_NET10
+dotnet add package TickerQ.Dashboard --version TICKERQ_VERSION_NET10
 ```
+
+Install the [Node.js and Python SDKs](/docs/5.x/guides/sdk-workers#install-the-worker-sdk) in their worker projects using npm or pip.
 
 ## Optional packages
 

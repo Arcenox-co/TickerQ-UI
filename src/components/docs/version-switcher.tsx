@@ -4,7 +4,7 @@ import { useId, useRef, useState } from 'react';
 import Link from 'next/link';
 import { Check, ChevronDown } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from 'fumadocs-ui/components/ui/popover';
-import { docsVersions, type DocsVersion } from '@/lib/docs-versions';
+import { docsVersions, packageTargets, stablePackageVersion, type DocsVersion } from '@/lib/docs-versions';
 
 const editions: { version: DocsVersion; title: string; badge: string; description: string }[] = [
   { version: '5.x', title: 'TickerQ 5.x', badge: 'Commercial', description: 'Community, Evaluation, and paid plans' },
@@ -67,11 +67,11 @@ export function VersionSwitcher({ version, destinations }: {
           </nav>
           <div className="mx-2.5 mb-1 mt-3 border-t border-fd-border pt-3">
             <p className="text-[11px] font-medium text-fd-muted-foreground">5.x package versions by .NET target</p>
-            <dl className="mt-2 grid grid-cols-3 gap-2 text-center text-xs">
-              {['8', '9', '10'].map(target => (
+            <dl className="mt-2 grid grid-cols-4 gap-2 text-center text-xs">
+              {packageTargets.map(target => (
                 <div key={target} className="rounded-md bg-fd-muted/60 py-2">
                   <dt className="text-[10px] text-fd-muted-foreground">.NET {target}</dt>
-                  <dd className="mt-0.5 font-mono text-[11px] font-medium">{target}.5.x</dd>
+                  <dd className="mt-0.5 font-mono text-[11px] font-medium">{stablePackageVersion(target)}</dd>
                 </div>
               ))}
             </dl>

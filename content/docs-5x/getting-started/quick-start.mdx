@@ -3,25 +3,29 @@ title: "Quick start"
 description: "Run a one-time job and a recurring function in a small ASP.NET Core application."
 ---
 
-This example uses in-memory storage so you can try scheduling without a database. It is a local demonstration; use a persistent provider before relying on jobs surviving a restart.
+**Local only. Jobs won’t survive a restart.** This example runs both jobs in memory in one ASP.NET Core app.
+
+## Before you start
+
+- Install the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0). Run `dotnet --list-sdks` to check that a 10.0 SDK is available.
+- Download your TickerQ certificate from the [licensing portal](https://license.tickerq.net). Have the file ready before creating the project. The scheduler needs it to execute jobs.
 
 ## Create the application
 
 ```sh
 dotnet new web -n TickerQDemo --framework net10.0
 cd TickerQDemo
+dotnet add package TickerQ --version TICKERQ_VERSION_NET10
 ```
 
-Install the matching `TickerQ` package using the [version guidance](/docs/5.x/getting-started/installation). Download your certificate from the [licensing portal](https://license.tickerq.net), save it as `tickerq.tqlicense` in the application content root, and exclude it from source control.
+Place the downloaded certificate beside `TickerQDemo.csproj` and name it `tickerq.tqlicense`. Add `tickerq.tqlicense` to your `.gitignore`.
 
 ## Register and schedule work
 
-Choose how you want to declare functions. `ITickerFunction` is shown first throughout the 5.x guide because it gives class-based dependency injection and type-safe scheduling. The attribute path is fully supported when method-based source generation fits your application better.
+Choose one tab and replace `Program.cs` with its example. Both schedule the same two jobs.
 
 <Tabs items={["ITickerFunction", "[TickerFunction] attribute"]}>
   <Tab value="ITickerFunction">
-
-Replace `Program.cs` with:
 
 ```csharp
 using TickerQ.DependencyInjection;
@@ -85,8 +89,6 @@ public sealed class EveryMinuteJob(ILogger<EveryMinuteJob> logger) : ITickerFunc
   </Tab>
   <Tab value="[TickerFunction] attribute">
 
-Replace `Program.cs` with:
-
 ```csharp
 using TickerQ.DependencyInjection;
 using TickerQ.Utilities.Base;
@@ -147,20 +149,29 @@ public class DemoJobs(ILogger<DemoJobs> logger)
   </Tab>
 </Tabs>
 
-Run locally and schedule a job:
+## Run both jobs
+
+Start the app in the project directory and leave it running.
 
 ```sh
 dotnet run --urls http://127.0.0.1:5100
 ```
 
-From another terminal:
+In a second terminal, schedule the one-time job.
 
 ```sh
-curl -X POST http://127.0.0.1:5100/jobs/hello
+curl -i -X POST http://127.0.0.1:5100/jobs/hello
 ```
 
-The endpoint returns after scheduling. `HelloJob` (or `Hello` in the attribute tab) runs approximately five seconds later; `EveryMinuteJob` (or `EveryMinute`) runs at the next minute boundary. `SeedCronTickers` declares that recurring schedule once: restarts and extra replicas never create a second copy. See [seed cron tickers](/docs/5.x/guides/scheduling/cron-ticker#seed-cron-tickers). A missing or invalid certificate blocks execution—check the host logs if the application starts but jobs do not run.
+Look for `202 Accepted` and a JSON response containing the job’s `id`. In the app terminal, look for these two messages. Your ID and scheduled time will differ.
 
-## Next steps
+```text
+Hello from job 9b58c59b-58fa-450e-8357-7733cd8c622a
+Minute job scheduled for 12/01/2026 09:15:00
+```
 
-Add the [dashboard](/docs/5.x/dashboard) to inspect jobs, choose [EF Core](/docs/5.x/entity-framework), [MongoDB](/docs/5.x/mongodb), or [Redis](/docs/5.x/redis) for storage, and review [retries and cancellation](/docs/5.x/guides/job-lifecycle).
+The one-time job runs about five seconds after the POST. The recurring job runs at each minute boundary, so either message can appear first. If neither appears, check the startup logs and confirm the certificate is in the project directory.
+
+## Next step for production
+
+[Choose a persistent store](/docs/5.x/getting-started/installation#choose-a-store) so pending jobs survive a restart. For a relational database, follow the [EF Core setup and migrations](/docs/5.x/entity-framework#register-your-application-context). Protect the scheduling endpoint before exposing it to other users. Add the [dashboard](/docs/5.x/dashboard) to inspect runs and retries.

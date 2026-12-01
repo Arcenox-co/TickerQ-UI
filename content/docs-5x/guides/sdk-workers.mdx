@@ -7,11 +7,11 @@ A TickerQ scheduler can dispatch a job to a Node.js, .NET, or Python process. Th
 
 ## Install the worker SDK
 
-Enable direct workers in the host with [TickerQ.RemoteExecutor](https://www.nuget.org/packages/TickerQ.RemoteExecutor). Use the x.6.0 package that matches your host’s .NET target. The Node.js and Python SDKs have independent versions.
+Enable direct workers in the host with [TickerQ.RemoteExecutor](https://www.nuget.org/packages/TickerQ.RemoteExecutor). Match its version to the TickerQ package in your host. The Node.js and Python SDKs have independent versions.
 
 | Worker project | Install |
 | --- | --- |
-| [.NET on NuGet](https://www.nuget.org/packages/TickerQ.SDK) | For .NET 10, run `dotnet add package TickerQ --version 10.6.0` and `dotnet add package TickerQ.SDK --version 10.6.0`. For other targets, use the [matching package version](/docs/5.x/getting-started/installation#select-a-version). |
+| [.NET on NuGet](https://www.nuget.org/packages/TickerQ.SDK) | For .NET 10, run `dotnet add package TickerQ --version TICKERQ_VERSION_NET10` and `dotnet add package TickerQ.SDK --version TICKERQ_VERSION_NET10`. For other targets, use the [matching package version](/docs/5.x/getting-started/installation#select-a-version). |
 | [Node.js on npm](https://www.npmjs.com/package/@tickerq/sdk) | `npm install @tickerq/sdk`. To pin the example version, use `"@tickerq/sdk": "1.0.0"` in your `package.json` dependencies. |
 | [Python on PyPI](https://pypi.org/project/tickerq-sdk/0.1.0/) | `python -m pip install tickerq-sdk==0.1.0` in a Python 3.10 or newer environment. Import the SDK as `tickerq`. |
 

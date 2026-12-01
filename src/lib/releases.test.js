@@ -51,9 +51,18 @@ describe('commercial release selection', () => {
       release({ id: 3, tag_name: '10.5.2' }),
       release({ id: 4, tag_name: '10.5.4', draft: true }),
       release({ id: 5, tag_name: '10.5.5', published_at: null }),
-      ...['10.4.9', 'v10.6.0', '5.0.0', '18.5.0', 'release-10.5.0', '10.5.01', '10.5.2-extra!'].map((tag_name, i) => release({ id: 10 + i, tag_name })),
+      ...['10.4.9', 'v11.4.0', '5.0.0', '18.5.0', 'release-10.5.0', '10.5.01', '10.5.2-extra!'].map((tag_name, i) => release({ id: 10 + i, tag_name })),
     ];
     expect(selectCommercialReleases(records).map(item => item.tag)).toEqual(['10.5.2', '9.5.3', 'v8.5.1']);
+  });
+
+  test('pins the newest stable release ahead of newer previews and keeps the remaining history chronological', () => {
+    const records = [
+      release({ id: 1, tag_name: 'v10.6.0', published_at: '2026-11-30T10:00:00Z' }),
+      release({ id: 2, tag_name: 'v11.6.1-rc.1', published_at: '2026-12-01T10:00:00Z' }),
+      release({ id: 3, tag_name: 'v10.5.2', published_at: '2026-10-19T10:00:00Z' }),
+    ];
+    expect(selectCommercialReleases(records).map(item => item.tag)).toEqual(['v10.6.0', 'v11.6.1-rc.1', 'v10.5.2']);
   });
 
   test('preserves the exact published version and never invents companion target releases', () => {

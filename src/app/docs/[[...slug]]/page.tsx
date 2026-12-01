@@ -1,5 +1,5 @@
 import { allDocPages, getDocumentationPage, getPageImage, getPageMarkdownUrl, pageRouteSegments } from '@/lib/source';
-import { docsVersions } from '@/lib/docs-versions';
+import { docsVersions, stablePackageSummary } from '@/lib/docs-versions';
 import {
   DocsBody,
   DocsDescription,
@@ -29,7 +29,7 @@ export default async function Page(props: PageProps<'/docs/[[...slug]]'>) {
     <DocsPage toc={page.data.toc} full={page.data.full} tableOfContent={{ style: 'clerk' }}>
       <div className="mb-5 rounded-lg border border-fd-border bg-fd-secondary/60 px-4 py-3 text-sm text-fd-muted-foreground">
         {version === '5.x' ? (
-          <><strong className="text-fd-foreground">5.x commercial documentation</strong> · See <Link href="/docs/5.x/getting-started/installation#select-a-version" className="text-fd-primary underline underline-offset-4">package versions by .NET target</Link>. Community, Evaluation, and paid subscriptions share these docs.</>
+          <><strong className="text-fd-foreground">5.x commercial documentation</strong> · <Link href="/docs/5.x/getting-started/installation#select-a-version" className="text-fd-primary underline underline-offset-4">{stablePackageSummary}</Link>. Community, Evaluation, and paid subscriptions share these docs.</>
         ) : (
           <><strong className="text-fd-foreground">Legacy documentation</strong> · For earlier releases. <Link href="/docs/5.x" className="text-fd-primary underline underline-offset-4">View the 5.x commercial docs →</Link></>
         )}

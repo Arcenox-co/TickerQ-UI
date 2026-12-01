@@ -1,3 +1,4 @@
+import { packageTargets } from './docs-versions';
 import { z } from 'zod';
 
 export const releasesUrl = 'https://github.com/Arcenox-co/TickerQ/releases';
@@ -14,7 +15,7 @@ const releaseSchema = z.object({
   prerelease: z.boolean(),
   published_at: z.iso.datetime({ offset: true }).nullable(),
 });
-const packageVersion = /^v?((8|9|10)\.5\.(0|[1-9]\d*)(?:-([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?)$/;
+const packageVersion = /^v?(([1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?)$/;
 
 export type Release = {
   id: number;
@@ -36,19 +37,24 @@ export function selectCommercialReleases(payload: unknown): Release[] {
   for (const release of records) {
     const match = packageVersion.exec(release.tag_name);
     if (release.draft || !release.published_at || !match) continue;
-    const preview = release.prerelease || Boolean(match[4]);
+    const [, version, major, minor, , suffix] = match;
+    if (!packageTargets.some(target => target === Number(major)) || Number(minor) < 5) continue;
+    const preview = release.prerelease || Boolean(suffix);
     selected.set(release.id, {
       id: release.id,
       tag: release.tag_name,
-      version: match[1],
-      title: release.name?.trim() || `TickerQ ${match[1]}`,
+      version,
+      title: release.name?.trim() || `TickerQ ${version}`,
       body: release.body?.trim() || '',
       publishedAt: release.published_at,
-      channel: !preview ? 'Stable' : /(^|\.)beta(\.|$)/i.test(match[4] ?? '') ? 'Beta' : 'Preview',
+      channel: !preview ? 'Stable' : /(^|\.)beta(\.|$)/i.test(suffix ?? '') ? 'Beta' : 'Preview',
       url: `${releasesUrl}/tag/${encodeURIComponent(release.tag_name)}`,
     });
   }
-  return [...selected.values()].sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt) || b.id - a.id);
+  const history = [...selected.values()].sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt) || b.id - a.id);
+  const latestStable = history.findIndex(release => release.channel === 'Stable');
+  if (latestStable > 0) history.unshift(...history.splice(latestStable, 1));
+  return history;
 }
 
 // Fetch only public release metadata. Never read credentials or expose drafts.

@@ -2,7 +2,7 @@ import { commercialDocs, docs } from 'collections/server';
 import { type InferPageType, loader } from 'fumadocs-core/source';
 import { lucideIconsPlugin } from 'fumadocs-core/source/lucide-icons';
 import { docsContentRoute, docsImageRoute, docsRoute } from './shared';
-import { docsVersions, type DocsVersion } from './docs-versions';
+import { docsVersions, stablePackageSummary, type DocsVersion } from './docs-versions';
 import { getCommercialReleases } from './github-releases';
 import { releasesMarkdown } from './releases';
 
@@ -68,7 +68,7 @@ export async function getLLMText(page: InferPageType<typeof source>) {
   const version = page.url === '/docs/5.x' || page.url.startsWith('/docs/5.x/') ? '5.x' : 'legacy';
   return `# ${page.data.title} (${page.url})
 
-Documentation: ${docsVersions[version].label}. ${version === '5.x' ? 'See [package versions by .NET target](https://tickerq.net/docs/5.x/getting-started/installation#select-a-version).' : 'Earlier releases; do not use these examples for the commercial 5.x line.'}
+Documentation: ${docsVersions[version].label}. ${version === '5.x' ? `[${stablePackageSummary}](https://tickerq.net/docs/5.x/getting-started/installation#select-a-version).` : 'Earlier releases; do not use these examples for the commercial 5.x line.'}
 
 ${processed}`;
 }

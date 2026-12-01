@@ -27,3 +27,12 @@ export function versionDestination(path: string, target: DocsVersion, availableU
   const candidate = `${docsVersions[target].baseUrl}${suffix}`;
   return availableUrls.includes(candidate) ? candidate : docsVersions[target].baseUrl;
 }
+
+export const packageTargets = [8, 9, 10, 11] as const;
+const stablePackageSuffix = '6.0';
+
+export function stablePackageVersion(target: number | 'x') {
+  return `${target}.${stablePackageSuffix}`;
+}
+
+export const stablePackageSummary = `Stable ${stablePackageVersion('x')} for .NET ${packageTargets[0]}–${packageTargets[packageTargets.length - 1]}`;
