@@ -20,14 +20,14 @@ export function HomeHeroSection() {
           </h1>
           <p className="mt-5 max-w-lg text-base leading-7 text-fd-muted-foreground sm:text-lg">
             Schedule one-time or recurring C# jobs in your ASP.NET Core app. Build type-safe
-            workflows with parallel steps, pass results between them, and retry a failed step from the dashboard.
+            workflows with parallel steps, pass results between them, and <a href="#workflows" className="underline decoration-teal-600/50 underline-offset-4 hover:text-fd-foreground">retry a failed step</a> from the dashboard.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Link href="/docs/5.x/getting-started/quick-start" className="inline-flex min-h-11 items-center justify-center rounded-lg bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-teal-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-700 sm:px-5 dark:bg-teal-400 dark:text-neutral-950 dark:hover:bg-teal-300 dark:focus-visible:outline-teal-400">
               Get started with .NET
             </Link>
-            <Link href="/docs/5.x/guides/job-chaining" className="inline-flex min-h-11 items-center justify-center rounded-lg border border-fd-border bg-fd-background px-4 py-2.5 text-sm font-medium transition-colors hover:bg-fd-accent focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-700 sm:px-5 dark:focus-visible:outline-teal-400">
-              Build a workflow
+            <Link href="/docs/5.x/getting-started/from-other-schedulers" className="inline-flex min-h-11 items-center justify-center rounded-lg border border-fd-border bg-fd-background px-4 py-2.5 text-sm font-medium transition-colors hover:bg-fd-accent focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-700 sm:px-5 dark:focus-visible:outline-teal-400">
+              Migrate from Hangfire or Quartz.NET
             </Link>
           </div>
           <p className="mt-3 text-sm leading-5 text-fd-muted-foreground">

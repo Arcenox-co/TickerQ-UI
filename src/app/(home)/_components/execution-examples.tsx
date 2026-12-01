@@ -5,15 +5,15 @@ import { useId, useState } from 'react';
 
 const examples = [
   {
-    label: 'C# workflow', title: 'Build a chain in the scheduler', file: 'InvoiceWorkflow.cs',
-    description: 'Use the .NET manager to schedule a chain of typed functions. Each step has its own execution record, result, and retry policy.',
+    label: 'C# workflow', title: 'Run all three steps in one .NET app', file: 'InvoiceWorkflow.cs',
+    description: 'Fetch orders, generate invoices, and send the email as C# functions in the same scheduler. Each step keeps its own execution record and retry history.',
     href: '/docs/5.x/guides/job-chaining', link: 'Define a C# workflow',
     code: `var scheduled = await timeTickerManager.AddChainAsync(
     chain => chain
         .WithDescription("Deliver an invoice")
-        .StartWith<PrepareInvoiceJob, InvoiceRequest>(request)
-        .Then<ChargeInvoiceJob>()
-        .Then<NotifyInvoiceJob>(),
+        .StartWith<FetchOrdersJob>()
+        .Then<GenerateInvoicesJob>()
+        .Then<SendInvoiceEmailJob>(),
     cancellationToken);`,
   },
   {
@@ -85,7 +85,7 @@ export function ExecutionExamples() {
       <div className="mx-auto max-w-6xl px-5 py-12 sm:px-8 sm:py-16">
         <div className="max-w-2xl">
           <h2 id="examples-heading" className="text-3xl font-semibold tracking-tight sm:text-4xl">Write a workflow step</h2>
-          <p className="mt-3 text-base leading-7 text-fd-muted-foreground">Keep functions in your .NET application, dispatch them to SDK workers over gRPC, or publish a script that runs in the scheduler.</p>
+          <p className="mt-3 text-base leading-7 text-fd-muted-foreground">Start with the invoice chain in C#. Use a worker SDK when a step needs its own process or runtime.</p>
         </div>
         <fieldset className="mt-6 flex flex-wrap gap-2">
           <legend className="sr-only">Choose an implementation example</legend>

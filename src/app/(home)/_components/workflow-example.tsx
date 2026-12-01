@@ -5,9 +5,9 @@ import Link from 'next/link';
 import { ArrowDown, ArrowRight, Check, CircleAlert, Clock3, Database, FileText, Send } from 'lucide-react';
 
 const scenarios = {
-  success: { label: 'On time', state: 'Done', title: 'Ready before the deadline', text: 'All three steps finished. The final step succeeded before 08:00, so no deadline incident is opened.', time: '07:15', alert: false },
-  late: { label: 'Late', state: 'Failed', title: 'Deadline missed', text: 'The first two steps finished, but sending failed. The final step has no successful run by 08:00, so the configured monitor opens an incident.', time: '08:00', alert: true },
-  recovery: { label: 'Recovered', state: 'Done', title: 'Recovery confirmed', text: 'A later run of the final step succeeds. With recovery messages enabled, the monitor sends an update that the deadline incident has cleared.', time: '08:12', alert: false },
+  recovery: { label: 'Recovered', intro: 'Invoice already generated. Email failed. Retry the email step only.', emailStatus: 'Done on retry', title: 'Email delivered on retry', text: 'The email retry succeeded at 08:12 and cleared the deadline incident. The dashboard keeps both attempts on the email step.', time: '08:12', alert: false },
+  success: { label: 'On time', intro: 'Follow the 07:00 batch from incoming orders to invoice delivery before the 08:00 deadline.', emailStatus: 'Done', title: 'Ready before the deadline', text: 'All three steps finished by 07:15, ahead of the 08:00 delivery deadline.', time: '07:15', alert: false },
+  late: { label: 'Late', intro: 'The invoices are ready, but email delivery missed the 08:00 deadline.', emailStatus: 'Failed', title: 'Deadline missed', text: 'Email delivery failed. At 08:00 the monitor opened an incident for the missed deadline. The generated invoice is ready for a retry.', time: '08:00', alert: true },
 } as const;
 const steps = [
   { name: 'Fetch orders', functionName: 'Orders.Fetch', runtime: 'C# in the scheduler', icon: Database },
@@ -16,7 +16,7 @@ const steps = [
 ];
 
 export function WorkflowExample() {
-  const [selected, setSelected] = useState<keyof typeof scenarios>('success');
+  const [selected, setSelected] = useState<keyof typeof scenarios>('recovery');
   const scenario = scenarios[selected];
   const panelId = useId();
   return (
@@ -25,7 +25,7 @@ export function WorkflowExample() {
         <div>
           <h2 id="workflow-heading" className="text-3xl font-semibold tracking-tight sm:text-4xl">A daily invoice workflow</h2>
         </div>
-        <p className="max-w-lg text-base leading-7 text-fd-muted-foreground">At 07:00, a C# job fetches orders. A Python worker generates the invoices, then a Node.js worker emails them. See how the dashboard tracks the 08:00 delivery deadline.</p>
+        <p className="max-w-lg text-base leading-7 text-fd-muted-foreground">{scenario.intro}</p>
       </div>
       <div className="overflow-hidden rounded-2xl border border-fd-border bg-fd-muted/25">
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-fd-border px-5 py-4 sm:px-7">
@@ -42,7 +42,7 @@ export function WorkflowExample() {
                 const failed = index === 2 && scenario.alert;
                 return <li key={name} className="relative">
                   <div className={`rounded-xl border bg-fd-background p-5 ${failed ? 'border-rose-600/40' : 'border-fd-border'}`}>
-                    <div className="mb-5 flex items-center justify-between gap-2"><Icon className="size-5 text-fd-muted-foreground" aria-hidden /><span className={`inline-flex items-center gap-1.5 text-xs font-medium ${failed ? 'text-rose-700 dark:text-rose-300' : 'text-teal-700 dark:text-teal-300'}`}>{failed ? <CircleAlert className="size-3.5" aria-hidden /> : <Check className="size-3.5" aria-hidden />}{failed ? 'Failed' : 'Done'}</span></div>
+                    <div className="mb-5 flex items-center justify-between gap-2"><Icon className="size-5 text-fd-muted-foreground" aria-hidden /><span className={`inline-flex items-center gap-1.5 text-xs font-medium ${failed ? 'text-rose-700 dark:text-rose-300' : 'text-teal-700 dark:text-teal-300'}`}>{failed ? <CircleAlert className="size-3.5" aria-hidden /> : <Check className="size-3.5" aria-hidden />}{index === 2 ? scenario.emailStatus : 'Done'}</span></div>
                     <h3 className="font-semibold">{name}</h3><p className="mt-1.5 text-sm text-fd-muted-foreground">{runtime}</p>
                     <code className="mt-3 block break-all text-xs text-fd-muted-foreground">{functionName}</code>
                   </div>
@@ -61,7 +61,7 @@ export function WorkflowExample() {
         </div>
       </div>
       <div className="mt-5 flex flex-wrap items-center justify-between gap-3 text-sm">
-        <p className="text-fd-muted-foreground">Each step has its own result, logs, and retry history.</p>
+        <p className="text-fd-muted-foreground">You can run these same three steps as C# jobs in one .NET app.</p>
         <Link href="/docs/5.x/guides/recurring-chains" className="inline-flex items-center gap-1.5 font-medium text-teal-700 hover:underline dark:text-teal-400">Build your first workflow <ArrowRight className="size-4" aria-hidden /></Link>
       </div>
     </section>
