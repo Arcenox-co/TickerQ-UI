@@ -28,7 +28,7 @@ export default async function Page(props: PageProps<'/docs/[[...slug]]'>) {
   const markdownUrl = getPageMarkdownUrl(page).url;
 
   return (
-    <DocsPage toc={page.data.toc} full={page.data.full} tableOfContent={{ style: 'clerk' }}>
+    <DocsPage role="main" toc={page.data.toc} full={page.data.full} tableOfContent={{ style: 'clerk' }}>
       <div data-nosnippet="" className="mb-5 rounded-lg border border-fd-border bg-fd-secondary/60 px-4 py-3 text-sm text-fd-muted-foreground">
         {version === '5.x' ? (
           <><strong className="text-fd-foreground">5.x commercial documentation</strong> · <Link href="/docs/getting-started/installation#select-a-version" className="text-fd-primary underline underline-offset-4">{stablePackageSummary}</Link>. Community, Evaluation, and paid subscriptions share these docs. {counterpart && <Link href={counterpart.url} className="text-fd-primary underline underline-offset-4">Read the legacy guide →</Link>}</>

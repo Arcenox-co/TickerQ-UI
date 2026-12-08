@@ -34,6 +34,14 @@ export const commercialDocs = defineDocs({
 export default defineConfig({
   mdxOptions: {
     remarkPlugins: (plugins) => [remarkPackageVersions, ...plugins],
+    rehypeCodeOptions: {
+      themes: { light: 'github-light', dark: 'github-dark' },
+      colorReplacements: {
+        // Use comment colors with enough contrast on the docs' code-block backgrounds.
+        'github-light': { '#6a737d': '#57606a' },
+        'github-dark': { '#6a737d': '#8b949e' },
+      },
+    },
   },
 });
 
