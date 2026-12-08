@@ -12,6 +12,13 @@ const request=async (path,init)=>{
 const get=async (path,init)=>{const r=await request(path,init);assert.equal(r.status,200,path);return r;};
 const sitemap=await (await get('/sitemap.xml')).text();
 const urls=[...sitemap.matchAll(/<loc>https:\/\/tickerq.net(\/docs[^<]*)<\/loc>/g)].map(m=>m[1]);
+assert.ok(!urls.includes('/docs') && urls.includes('/docs/legacy'));
+assert.ok(!sitemap.includes('<lastmod>'), 'Omit lastmod until per-page revision dates are available');
+for (const path of ['/docs', '/docs/index']) {
+ const redirect = await request(path, { redirect: 'manual' });
+ assert.equal(redirect.status, 308);
+ assert.equal(new URL(redirect.headers.get('location'), base).pathname, '/docs/5.x');
+}
 let canonicalChecks=0;
 const renderedPages = new Map();
 for(let i=0;i<urls.length;i+=6) await Promise.all(urls.slice(i,i+6).map(async path=>{
@@ -21,6 +28,17 @@ for(let i=0;i<urls.length;i+=6) await Promise.all(urls.slice(i,i+6).map(async pa
  const version=path==='/docs/5.x'||path.startsWith('/docs/5.x/')?'5.x commercial documentation':'Legacy documentation';
  assert.ok(html.includes(version),`${path}: banner`); canonicalChecks++;
 }));
+const quickStart = renderedPages.get('/docs/5.x/getting-started/quick-start');
+assert.ok(quickStart.includes('<title>Schedule your first background job in ASP.NET Core with TickerQ</title>'));
+const titles = Array.from(renderedPages.values(), html => html.match(/<title>([^<]+)<\/title>/)?.[1]);
+assert.ok(titles.every(Boolean));
+assert.equal(new Set(titles).size, titles.length, 'Each docs page needs a distinct search title');
+for (const [path, html] of renderedPages) {
+ assert.ok(html.includes('data-nosnippet'), `${path}: exclude the version banner from search snippets`);
+ const counterpart = path.replace(/^\/docs\//, '/docs/5.x/');
+ if (!path.startsWith('/docs/5.x') && renderedPages.has(counterpart))
+   assert.ok(html.includes(`href="${counterpart}"`), `${path}: link to current counterpart`);
+}
 for(const version of ['5.x','legacy']) for(const query of ['cron','StageAsync','IntegrationSettings','MapTicker','GetParentResult']) {
  const results=await (await get(`/api/search?version=${version}&query=${query}`)).json();
  if(query==='cron' || version==='5.x')assert.ok(results.length>0,`${version}: search results for ${query}`);

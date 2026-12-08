@@ -38,7 +38,9 @@ function TabIcon({
 const tabs: LayoutTab[] = [
   {
     title: 'TickerQ (Core)',
-    url: '/docs',
+    url: '/docs/legacy',
+    // More specific package tabs appear later and take precedence on their pages.
+    urls: new Set(documentationSources.legacy.getPages().map(page => page.url)),
     icon: <TabIcon icon={Cpu} color="var(--core-color)" />,
     props: { style: { '--tab-color': 'var(--core-color)' } as React.CSSProperties },
   },

@@ -7,7 +7,7 @@ const groups = [
     ['Workflow guides', '/docs/5.x/guides/job-chaining'],
     ['Dashboard tour', '/docs/5.x/dashboard/tour'],
     ['All guides', '/docs/5.x'],
-    ['Legacy docs', '/docs'],
+    ['Legacy docs', '/docs/legacy'],
   ] },
   { title: 'Workers and scripts', links: [
     ['.NET SDK', '/docs/5.x/guides/sdk-workers#net'],

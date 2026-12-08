@@ -1,14 +1,18 @@
 import { defineConfig, defineDocs } from 'fumadocs-mdx/config';
+import { z } from 'zod';
 import type { Root, RootContent } from 'mdast';
 import { packageTargets, stablePackageVersion } from './src/lib/docs-versions';
 import { metaSchema, pageSchema } from 'fumadocs-core/source/schema';
+
+// A task-oriented heading can be more descriptive than the label in the sidebar.
+const docPageSchema = pageSchema.extend({ longTitle: z.string().optional() });
 
 // You can customise Zod schemas for frontmatter and `meta.json` here
 // see https://fumadocs.dev/docs/mdx/collections
 export const docs = defineDocs({
   dir: 'content/docs',
   docs: {
-    schema: pageSchema,
+    schema: docPageSchema,
     postprocess: {
       includeProcessedMarkdown: true,
     },
@@ -21,7 +25,7 @@ export const docs = defineDocs({
 export const commercialDocs = defineDocs({
   dir: 'content/docs-5x',
   docs: {
-    schema: pageSchema,
+    schema: docPageSchema,
     postprocess: { includeProcessedMarkdown: true },
   },
   meta: { schema: metaSchema },

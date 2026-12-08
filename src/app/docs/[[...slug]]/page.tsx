@@ -1,4 +1,4 @@
-import { allDocPages, getDocumentationPage, getPageImage, getPageMarkdownUrl, pageRouteSegments } from '@/lib/source';
+import { commercialSource, allDocPages, getDocumentationPage, getPageImage, getPageMarkdownUrl, pageRouteSegments } from '@/lib/source';
 import { docsVersions, stablePackageSummary } from '@/lib/docs-versions';
 import {
   DocsBody,
@@ -22,19 +22,20 @@ export default async function Page(props: PageProps<'/docs/[[...slug]]'>) {
   const { page, source, version } = getDocumentationPage(params.slug);
   if (!page) notFound();
 
+  const currentPage = version === 'legacy' ? commercialSource.getPage(params.slug) : undefined;
   const MDX = page.data.body;
   const markdownUrl = getPageMarkdownUrl(page).url;
 
   return (
     <DocsPage toc={page.data.toc} full={page.data.full} tableOfContent={{ style: 'clerk' }}>
-      <div className="mb-5 rounded-lg border border-fd-border bg-fd-secondary/60 px-4 py-3 text-sm text-fd-muted-foreground">
+      <div data-nosnippet="" className="mb-5 rounded-lg border border-fd-border bg-fd-secondary/60 px-4 py-3 text-sm text-fd-muted-foreground">
         {version === '5.x' ? (
           <><strong className="text-fd-foreground">5.x commercial documentation</strong> · <Link href="/docs/5.x/getting-started/installation#select-a-version" className="text-fd-primary underline underline-offset-4">{stablePackageSummary}</Link>. Community, Evaluation, and paid subscriptions share these docs.</>
         ) : (
-          <><strong className="text-fd-foreground">Legacy documentation</strong> · For earlier releases. <Link href="/docs/5.x" className="text-fd-primary underline underline-offset-4">View the 5.x commercial docs →</Link></>
+          <><strong className="text-fd-foreground">Legacy documentation</strong> · For earlier releases. <Link href={currentPage?.url ?? docsVersions['5.x'].baseUrl} className="text-fd-primary underline underline-offset-4">{currentPage ? `${currentPage.data.title} (current 5.x guide)` : 'View current 5.x documentation'} →</Link></>
         )}
       </div>
-      <DocsTitle>{page.data.title}</DocsTitle>
+      <DocsTitle>{page.data.longTitle ?? page.data.title}</DocsTitle>
       <DocsDescription className="mb-0">{page.data.description}</DocsDescription>
       <div className="flex flex-row gap-2 items-center border-b pb-6">
         <MarkdownCopyButton markdownUrl={markdownUrl} />
@@ -65,11 +66,13 @@ export async function generateMetadata(props: PageProps<'/docs/[[...slug]]'>): P
   if (!page) notFound();
 
   return {
-    title: page.data.title === 'TickerQ 5.x' ? page.data.title : `${page.data.title} · ${version === '5.x' ? '5.x' : 'Legacy'}`,
+    title: page.data.longTitle && version === '5.x'
+      ? { absolute: page.data.longTitle.includes('TickerQ') ? page.data.longTitle : `${page.data.longTitle} | TickerQ` }
+      : `${page.data.longTitle ?? page.data.title} · ${version === '5.x' ? '5.x' : 'Legacy'}`,
     description: page.data.description,
     alternates: { canonical: page.url },
     openGraph: {
-      title: `${page.data.title} · ${docsVersions[version].label}`,
+      title: `${page.data.longTitle ?? page.data.title} · ${docsVersions[version].label}`,
       description: page.data.description,
       url: page.url,
       images: getPageImage(page).url,

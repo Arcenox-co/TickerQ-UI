@@ -23,7 +23,7 @@ export const documentationSources = { '5.x': commercialSource, legacy: source };
 export const allDocPages = () => Object.values(documentationSources).flatMap((item) => item.getPages());
 
 export function getDocumentation(slugs: string[] = []) {
-  const version: DocsVersion = slugs[0] === '5.x' ? '5.x' : 'legacy';
+  const version: DocsVersion = slugs.length === 0 || slugs[0] === '5.x' ? '5.x' : 'legacy';
   return {
     version,
     source: documentationSources[version],

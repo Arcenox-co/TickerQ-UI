@@ -24,6 +24,13 @@ const config = {
     // Inline critical CSS into the HTML to eliminate render-blocking CSS requests
     inlineCss: true,
   },
+  async redirects() {
+    return ['/docs', '/docs/index'].map(source => ({
+      source,
+      destination: '/docs/5.x',
+      permanent: true,
+    }));
+  },
   async headers() {
     // Only production builds fingerprint their assets. In `next dev`, chunk URLs stay the same
     // across rebuilds, so an immutable cache header makes the browser keep stale chunks and

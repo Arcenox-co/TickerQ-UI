@@ -5,10 +5,10 @@ import { docsVersionFromPath, isDocsVersion, versionDestination } from './docs-v
 
 describe('documentation versions', () => {
   test('matches the exact 5.x segment, not a similar legacy path', () => {
-    for (const path of ['/docs/5.x', '/docs/5.x/', '/docs/5.x/dashboard']) {
+    for (const path of ['/docs', '/docs/', '/docs/5.x', '/docs/5.x/', '/docs/5.x/dashboard']) {
       expect(docsVersionFromPath(path)).toBe('5.x');
     }
-    for (const path of ['/docs', '/docs/dashboard', '/docs/5.xyz', '/docs/5.x-old']) {
+    for (const path of ['/docs/legacy', '/docs/dashboard', '/docs/5.xyz', '/docs/5.x-old']) {
       expect(docsVersionFromPath(path)).toBe('legacy');
     }
     expect(isDocsVersion('5.x')).toBe(true);
@@ -19,9 +19,9 @@ describe('documentation versions', () => {
   test('preserves equivalent pages and falls back when a feature is absent', () => {
     expect(versionDestination('/docs/dashboard', '5.x', ['/docs/5.x/dashboard'])).toBe('/docs/5.x/dashboard');
     expect(versionDestination('/docs/5.x/dashboard', 'legacy', ['/docs/dashboard'])).toBe('/docs/dashboard');
-    expect(versionDestination('/docs/5.x/integrations', 'legacy', ['/docs', '/docs/dashboard'])).toBe('/docs');
+    expect(versionDestination('/docs/5.x/integrations', 'legacy', ['/docs/legacy', '/docs/dashboard'])).toBe('/docs/legacy');
     expect(versionDestination('/docs/examples', '5.x', ['/docs/5.x'])).toBe('/docs/5.x');
-    expect(versionDestination('/docs/5.x/', 'legacy', ['/docs'])).toBe('/docs');
+    expect(versionDestination('/docs/5.x/', 'legacy', ['/docs/legacy'])).toBe('/docs/legacy');
     expect(versionDestination('/docs/what-is-tickerq', '5.x', ['/docs/5.x/what-is-tickerq'])).toBe('/docs/5.x/what-is-tickerq');
     expect(versionDestination('/docs/5.x/what-is-tickerq', 'legacy', ['/docs/what-is-tickerq'])).toBe('/docs/what-is-tickerq');
   });
@@ -54,5 +54,5 @@ test('commercial documentation links point to existing pages in the right versio
   }
   expect(broken).toEqual([]);
   expect(pages.has('/docs/5.x')).toBe(true);
-  expect(pages.has('/docs')).toBe(true);
+  expect(pages.has('/docs/legacy')).toBe(true);
 });
