@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { readdir, readFile } from 'node:fs/promises';
+import { checkHistoricalRedirects } from './check-historical-redirects.mjs';
 import { verifyCommercialNavigation } from './check-navigation.mjs';
 const base = process.env.DOCS_TEST_URL ?? 'http://127.0.0.1:3000';
 // Drain network responses, including image/error bodies, so the CLI can close
@@ -25,6 +26,7 @@ for(let i=0;i<urls.length;i+=6) await Promise.all(urls.slice(i,i+6).map(async pa
  const version=legacyPage(path)?'Legacy documentation':'5.x commercial documentation';
  assert.ok(html.includes(version),`${path}: banner`); canonicalChecks++;
 }));
+await checkHistoricalRedirects(base, renderedPages);
 const oldIndex = await request('/docs/index', { redirect: 'manual' });
 assert.equal(oldIndex.status, 308);
 assert.equal(new URL(oldIndex.headers.get('location'), base).pathname, '/docs');
