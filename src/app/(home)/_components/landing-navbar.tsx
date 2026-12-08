@@ -68,7 +68,7 @@ export function LandingNavbar(props: ComponentProps<"header">) {
 
         <div className="flex shrink-0 items-center justify-end gap-1 sm:gap-2">
           <a
-            href="https://license.tickerq.net/register"
+            href="https://license.tickerq.net/"
             target="_blank"
             rel="noopener noreferrer"
             className="hidden sm:inline-flex items-center gap-1.5 rounded-lg bg-teal-700 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-teal-800 dark:bg-teal-400 dark:text-neutral-950 dark:hover:bg-teal-300"
