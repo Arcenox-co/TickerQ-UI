@@ -10,9 +10,9 @@ const groups = [
     ['Legacy docs', '/docs'],
   ] },
   { title: 'Workers and scripts', links: [
-    ['.NET SDK', '/docs/5.x/guides/sdk-workers#net'],
-    ['Node.js SDK', '/docs/5.x/guides/sdk-workers#nodejs'],
-    ['Python SDK', '/docs/5.x/guides/sdk-workers#python'],
+    ['.NET SDK', '/docs/5.x/workers/dotnet'],
+    ['Node.js SDK', '/docs/5.x/workers/nodejs'],
+    ['Python SDK', '/docs/5.x/workers/python'],
     ['Dashboard scripting', '/docs/5.x/guides/scripting'],
     ['Worker operations', '/docs/5.x/guides/worker-operations'],
   ] },

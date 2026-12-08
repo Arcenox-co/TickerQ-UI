@@ -1,0 +1,69 @@
+---
+title: "Node.js worker SDK quick start"
+description: "Install @tickerq/sdk from npm, register a JavaScript job, and inspect its execution logs in the TickerQ dashboard."
+---
+
+Run a JavaScript function in a Node.js process and schedule it from your .NET application using [@tickerq/sdk](https://www.npmjs.com/package/@tickerq/sdk).
+
+## Before you start
+
+Use Node.js 18 or later and a running TickerQ Core scheduler with SDK workers enabled. For a local walkthrough, [start the sample scheduler](/docs/5.x/guides/sdk-workers#start-the-sample-scheduler). Its dashboard is at `http://localhost:5340/tickerq/dashboard` and its worker endpoint is `http://localhost:5341`.
+
+In the worker terminal, export `TICKERQ_GRPC_URL` with the scheduler’s HTTP/2 endpoint and `TICKERQ_NODE_KEY` with the same secret you configured in Core. The sample accepts the worker name `node-demo`. On your own host, authorize that name with a [worker credential](/docs/5.x/guides/worker-operations).
+
+For the local sample, set the endpoint in that terminal.
+
+```sh
+export TICKERQ_GRPC_URL=http://localhost:5341
+```
+
+## Install the SDK
+
+```sh
+mkdir tickerq-node-worker
+cd tickerq-node-worker
+npm init -y
+npm install @tickerq/sdk
+```
+
+## Register your first function
+
+Save this as `worker.mjs`. The request schema makes the name editable when you create a job. The result schema lets the dashboard display the greeting.
+
+```js
+import { TickerQSdk } from '@tickerq/sdk';
+
+const sdk = new TickerQSdk(options => options
+  .connectToCore(process.env.TICKERQ_GRPC_URL)
+  .setApiKey(process.env.TICKERQ_NODE_KEY)
+  .setNodeName('node-demo'));
+
+sdk.function('NodeReport')
+  .withRequest({ name: 'TickerQ' }, { schema: {
+    type: 'object', properties: { name: { type: 'string' } },
+    required: ['name'], additionalProperties: false,
+  } })
+  .withResult({ message: '' }, { schema: {
+    type: 'object', properties: { message: { type: 'string' } },
+    required: ['message'], additionalProperties: false,
+  } })
+  .handle(async context => {
+    context.logger.info('Preparing the greeting');
+    context.setResult({ message: `Hello ${context.request.name} from Node` });
+  });
+
+await sdk.start();
+for (const signal of ['SIGINT', 'SIGTERM']) {
+  process.once(signal, () => sdk.stop());
+}
+```
+
+```sh
+node worker.mjs
+```
+
+## Run the job in the dashboard
+
+Under **Cluster nodes**, look for `node-demo`. In **Time Tickers**, create a job, select `NodeReport` under that worker, and schedule it for now with `{"name":"TickerQ"}`. Open the completed execution. **Logs** should contain `Preparing the greeting` and the result should be `{"message":"Hello TickerQ from Node"}`.
+
+To pass that result to a Python step, follow the [cross-language chain example](/docs/5.x/guides/sdk-workers#schedule-a-report).

@@ -6,6 +6,7 @@
     "../guides/defining-jobs",
     "../guides/function-registration",
     "../guides/sdk-workers",
+    "../workers",
     "../guides/scripting",
     "../guides/requests-results",
     "../guides/managers",

@@ -19,7 +19,7 @@ const examples = [
   {
     label: '.NET SDK', title: 'Connect a separate .NET worker', file: 'Program.cs',
     description: 'Run attributed C# functions in a separate service. Configure the worker with its own name and key, then start the host to register its functions.',
-    href: '/docs/5.x/guides/sdk-workers#register-a-net-function', link: 'Set up the .NET SDK',
+    href: '/docs/5.x/workers/dotnet', link: 'Set up the .NET SDK',
     code: `builder.Services.AddTickerQ(options =>
     options.AddTickerQSdk(worker => worker
         .ConnectToCore(builder.Configuration["TICKERQ_GRPC_URL"]!)
@@ -33,7 +33,7 @@ await host.RunAsync();`,
   {
     label: 'Node.js SDK', title: 'Register a JavaScript handler', file: 'worker.mjs',
     description: 'Register an async handler before starting the worker. Messages written through the context logger appear on the job execution in the dashboard.',
-    href: '/docs/5.x/guides/sdk-workers#register-a-nodejs-function', link: 'Set up the Node.js SDK',
+    href: '/docs/5.x/workers/nodejs', link: 'Set up the Node.js SDK',
     code: `import { TickerQSdk } from '@tickerq/sdk';
 
 const sdk = new TickerQSdk(options => options
@@ -49,7 +49,7 @@ await sdk.start();`,
   {
     label: 'Python SDK', title: 'Describe a job with Python types', file: 'worker.py',
     description: 'Declare a request model and result type on the worker. TickerQ uses that contract to build the request form and records the value the function returns.',
-    href: '/docs/5.x/guides/sdk-workers#register-a-python-function', link: 'Set up the Python SDK',
+    href: '/docs/5.x/workers/python', link: 'Set up the Python SDK',
     code: `class ReportRequest(BaseModel):
     name: str
 

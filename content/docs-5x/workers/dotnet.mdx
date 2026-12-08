@@ -1,0 +1,86 @@
+---
+title: ".NET worker SDK quick start"
+description: "Install TickerQ.SDK from NuGet and run a typed C# job in a separate .NET process connected to the TickerQ dashboard."
+---
+
+Use [TickerQ.SDK](https://www.nuget.org/packages/TickerQ.SDK) when a separate .NET service should execute a job. To run the function inside the scheduler process, use the [ASP.NET Core quick start](/docs/5.x/getting-started/quick-start).
+
+## Before you start
+
+Use the .NET 10 SDK and a running TickerQ Core scheduler with SDK workers enabled. For a local walkthrough, [start the sample scheduler](/docs/5.x/guides/sdk-workers#start-the-sample-scheduler). Its dashboard is at `http://localhost:5340/tickerq/dashboard` and its worker endpoint is `http://localhost:5341`.
+
+In the worker terminal, export `TICKERQ_GRPC_URL` with the scheduler’s HTTP/2 endpoint, `TICKERQ_NODE_KEY` with the shared development key, and `TICKERQ_LICENSE_PATH` with the absolute path to your [license certificate](/docs/5.x/getting-started/licensing). The sample accepts the worker name `billing-worker`. On your own host, authorize that name with a [worker credential](/docs/5.x/guides/worker-operations).
+
+For the local sample, set the endpoint in that terminal.
+
+```sh
+export TICKERQ_GRPC_URL=http://localhost:5341
+```
+
+## Install the SDK
+
+```sh
+dotnet new web -n BillingWorker --framework net10.0
+cd BillingWorker
+dotnet add package TickerQ --version TICKERQ_VERSION_NET10
+dotnet add package TickerQ.SDK --version TICKERQ_VERSION_NET10
+```
+
+For a different .NET target, select its [matching NuGet versions](/docs/5.x/getting-started/installation#select-a-version).
+
+## Register your first function
+
+Replace `Program.cs` with the worker host. It opens an outbound connection to Core.
+
+```csharp
+using Microsoft.Extensions.Hosting;
+using TickerQ.DependencyInjection;
+using TickerQ.SDK.DependencyInjection;
+
+var builder = Host.CreateApplicationBuilder(args);
+builder.Services.AddTickerQ(options =>
+{
+    options.UseLicense(builder.Configuration["TICKERQ_LICENSE_PATH"]!);
+    options.AddTickerQSdk(worker => worker
+        .ConnectToCore(builder.Configuration["TICKERQ_GRPC_URL"]!)
+        .SetApiKey(builder.Configuration["TICKERQ_NODE_KEY"]!)
+        .SetNodeName("billing-worker"));
+});
+
+using var host = builder.Build();
+host.UseTickerQ();
+await host.RunAsync();
+```
+
+Add `BillingJobs.cs` in the same project. TickerQ discovers the attributed method at build time.
+
+```csharp
+using System.Text.Json.Serialization;
+using Microsoft.Extensions.Logging;
+using TickerQ.Utilities.Base;
+
+namespace BillingWorker;
+
+public sealed class BillingJobs(ILogger<BillingJobs> logger)
+{
+    [TickerFunction("Billing.Report", ResultType = typeof(BillingReport))]
+    public Task<BillingReport> Report(TickerFunctionContext<ReportRequest> context)
+    {
+        logger.LogInformation("Preparing a billing report for {Name}", context.Request.Name);
+        return Task.FromResult(new BillingReport($"Hello {context.Request.Name} from the .NET worker"));
+    }
+}
+
+public sealed record ReportRequest([property: JsonPropertyName("name")] string Name);
+public sealed record BillingReport([property: JsonPropertyName("message")] string Message);
+```
+
+```sh
+dotnet run --no-launch-profile
+```
+
+## Run the job in the dashboard
+
+Under **Cluster nodes**, look for `billing-worker`. In **Time Tickers**, create a job, select `Billing.Report` under that worker, and schedule it for now with `{"name":"TickerQ"}`. The completed execution should include the log entry `Preparing a billing report for TickerQ` and the result `{"message":"Hello TickerQ from the .NET worker"}`.
+
+See [operating SDK workers](/docs/5.x/guides/worker-operations) for production credentials and multi-replica routing.
