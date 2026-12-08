@@ -46,7 +46,7 @@ options.AddOperationalStore(store => store
 
 The EF provider caches enabled cron definitions in Redis and invalidates that cache after committed definition changes, including startup reconciliation and staged cron inserts. Entries expire after ten minutes as a fallback; reads bypass invalid or stale cache envelopes. Cache read/write failures fall back to EF data, and failed invalidations are retried. This does not make every Redis-dependent coordination operation available during an outage.
 
-If execution-log persistence is enabled, the **last provider registration selects the log archive store**. In the example above, archives stay in EF. Register Redis after EF to put archives in Redis instead. This order affects archive storage, not the ownership of job rows. See [execution log storage](/docs/5.x/guides/execution-logs).
+If execution-log persistence is enabled, the **last provider registration selects the log archive store**. In the example above, archives stay in EF. Register Redis after EF to put archives in Redis instead. This order affects archive storage, not the ownership of job rows. See [execution log storage](/docs/guides/execution-logs).
 
 Use managers or the dashboard to change schedules so the cache can be invalidated. Direct database edits do not notify the cache or scheduler.
 
@@ -63,11 +63,11 @@ Use managers or the dashboard to change schedules so the cache can be invalidate
 
 When several connection settings are supplied, TickerQ uses the first one present in this order: `ConnectionMultiplexer`, `ConnectionMultiplexerFactory`, `ConfigurationOptions`, `Configuration`. At least one is required.
 
-For Native AOT, function request/result metadata is configured separately through TickerQ's `WithJsonContext`. The Redis setting covers provider serialization. You can supply the same generated context to both when it contains every required type; see [Native AOT](/docs/5.x/guides/native-aot).
+For Native AOT, function request/result metadata is configured separately through TickerQ's `WithJsonContext`. The Redis setting covers provider serialization. You can supply the same generated context to both when it contains every required type; see [Native AOT](/docs/guides/native-aot).
 
 ### Key layout and isolation
 
-Operational keys (time jobs, cron definitions and occurrences, indexes, results, activation metadata, saved definitions, schedule policies, and cluster control) always use the fixed `tq:` prefix followed by the application's runtime partition as a Redis hash tag: `tq:{tq:runtime:v1:<sha256>}:...`. The hash is derived from the [application namespace](/docs/5.x/guides/configuration). `InstanceName` is not part of these keys, so it does not isolate job data.
+Operational keys (time jobs, cron definitions and occurrences, indexes, results, activation metadata, saved definitions, schedule policies, and cluster control) always use the fixed `tq:` prefix followed by the application's runtime partition as a Redis hash tag: `tq:{tq:runtime:v1:<sha256>}:...`. The hash is derived from the [application namespace](/docs/guides/configuration). `InstanceName` is not part of these keys, so it does not isolate job data.
 
 To run several applications against one Redis deployment, give each a distinct, stable `UseApplicationNamespace(...)` value. Distinct `InstanceName` values separate only the cache, heartbeat, node-registry, and execution-log keys. Keep both values stable across the replicas of one application. Changing either is not a migration of existing work.
 
@@ -75,13 +75,13 @@ To run several applications against one Redis deployment, give each a distinct, 
 
 `options.AddStackExchangeRedis(...)` configures TickerQ's operational persistence, caching, and coordination. It does not configure the dashboard's SignalR transport. Likewise, a SignalR Redis backplane does not make Redis a TickerQ job provider.
 
-For a dashboard deployed on multiple application replicas, install `Microsoft.AspNetCore.SignalR.StackExchangeRedis` in the host and configure it with `dashboard.ConfigureSignalR(signalR => signalR.AddStackExchangeRedis(...))`. Give the backplane a channel prefix distinct for the application and configure load-balancer session affinity. The complete example is in [dashboard SignalR configuration](/docs/5.x/dashboard#signalr-in-multi-replica-deployments).
+For a dashboard deployed on multiple application replicas, install `Microsoft.AspNetCore.SignalR.StackExchangeRedis` in the host and configure it with `dashboard.ConfigureSignalR(signalR => signalR.AddStackExchangeRedis(...))`. Give the backplane a channel prefix distinct for the application and configure load-balancer session affinity. The complete example is in [dashboard SignalR configuration](/docs/dashboard#signalr-in-multi-replica-deployments).
 
 The two roles may use the same Redis deployment when its capacity, availability, and isolation are suitable, but keep their prefixes and operational expectations explicit. A backplane outage can lose live dashboard hints while scheduler persistence remains healthy; the dashboard's REST data remains authoritative.
 
 ## Deployment boundaries
 
-Scheduler processes require standalone Redis, including normal primary/replica topologies. Redis Cluster scheduler activation and multi-key scheduler mutations are unsupported and fail closed. Limited queue-only Cluster producers have different constraints; see the [Redis storage reference](/docs/5.x/guides/storage-upgrade#redis).
+Scheduler processes require standalone Redis, including normal primary/replica topologies. Redis Cluster scheduler activation and multi-key scheduler mutations are unsupported and fail closed. Limited queue-only Cluster producers have different constraints; see the [Redis storage reference](/docs/guides/storage-upgrade#redis).
 
 TickerQ does not assume a standalone topology. When Redis is the operational store, scheduler activation requires every endpoint of the connection to be connected and reported by StackExchange.Redis as a standalone server. Cluster, Sentinel, proxy, unknown, disconnected, and mixed endpoint sets fail closed, so startup stops instead of running scripts whose atomicity cannot be proven.
 

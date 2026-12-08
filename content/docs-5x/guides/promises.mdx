@@ -4,7 +4,7 @@ longTitle: "Detect missed background jobs with TickerQ Promises"
 description: "Declare that every row in your data gets its job, and find the rows whose work was missed."
 ---
 
-Retries, timeouts, and [monitoring](/docs/5.x/integrations/monitoring) cover a job that exists and fails. They cannot see a job that was never created: the application saved an order as paid and crashed before it scheduled `ProcessOrder`, a deploy dropped a code path, or a job sat in the queue because no node ran its function. Nothing failed, so nothing alerted.
+Retries, timeouts, and [monitoring](/docs/integrations/monitoring) cover a job that exists and fails. They cannot see a job that was never created: the application saved an order as paid and crashed before it scheduled `ProcessOrder`, a deploy dropped a code path, or a job sat in the queue because no node ran its function. Nothing failed, so nothing alerted.
 
 A promise closes that gap. It states, in code, that **every row returned by a query gets a successful job of a function within a time limit**. TickerQ checks the promise on a schedule, compares your rows with its jobs, and lists the rows whose work was missed. A person runs a fix or dismisses the row from the dashboard's **Promises** page; rows that were never scheduled can also be fixed automatically.
 
@@ -131,7 +131,7 @@ A fix (**Schedule job**, **Schedule again**, **Start now**, or **Cancel extra jo
 
 **Dismiss** hides a finding from "needs review" with an optional reason (up to 500 characters), recorded with who dismissed it. The dismissal is kept while the finding keeps turning up and is removed once a complete check no longer finds it. If the row's situation changes, for example a new job is cancelled, that is a new finding and needs review again.
 
-Every fix, dismissal, and settings change is recorded in the promise's activity list. See the [dashboard tour](/docs/5.x/dashboard/tour#promises) for the page itself.
+Every fix, dismissal, and settings change is recorded in the promise's activity list. See the [dashboard tour](/docs/dashboard/tour#promises) for the page itself.
 
 ## Automatic fixing
 
@@ -184,13 +184,13 @@ A job's request is parsed once, when the job is first seen or after it was writt
 
 ### Retention and the check window
 
-[Job retention](/docs/5.x/guides/retention) deletes finished jobs, and a row whose job was deleted would look never scheduled. So when retention is on, a check only looks at rows whose time is within the **shortest** configured retention window (`DeleteSucceededAfter`, `DeleteFailedAfter`, `DeleteCancelledAfter`, `DeleteSkippedAfter`) instead of `LookBack`. Each result shows the window it covered.
+[Job retention](/docs/guides/retention) deletes finished jobs, and a row whose job was deleted would look never scheduled. So when retention is on, a check only looks at rows whose time is within the **shortest** configured retention window (`DeleteSucceededAfter`, `DeleteFailedAfter`, `DeleteCancelledAfter`, `DeleteSkippedAfter`) instead of `LookBack`. Each result shows the window it covered.
 
 ### Chains and cron
 
-A promise's function may run as a standalone job or as a step of a [chain](/docs/5.x/guides/job-chaining); chain steps match their rows like any other job. A waiting chain step is never started out of order by a fix.
+A promise's function may run as a standalone job or as a step of a [chain](/docs/guides/job-chaining); chain steps match their rows like any other job. A waiting chain step is never started out of order by a fix.
 
-Jobs created by cron schedules, including the steps of [recurring chains](/docs/5.x/guides/recurring-chains), are not matched. Promises are for work your application schedules per row; a function that only runs from a cron schedule would show every row as never scheduled.
+Jobs created by cron schedules, including the steps of [recurring chains](/docs/guides/recurring-chains), are not matched. Promises are for work your application schedules per row; a function that only runs from a cron schedule would show every row as never scheduled.
 
 If some of the function's stored requests cannot be read as the promise's request type, for example after an incompatible request change, the check says how many, and does not report "never scheduled" that time, since one of those jobs might be the row's.
 
@@ -214,9 +214,9 @@ dotnet ef migrations add AddTickerQPromises
 dotnet ef database update
 ```
 
-Startup fails with a clear message while the table is missing. MongoDB provisions the collection and its index itself, Redis needs nothing, and the in-memory store keeps state for the lifetime of the process. See [storage upgrades](/docs/5.x/guides/storage-upgrade) for how schema changes roll out.
+Startup fails with a clear message while the table is missing. MongoDB provisions the collection and its index itself, Redis needs nothing, and the in-memory store keeps state for the lifetime of the process. See [storage upgrades](/docs/guides/storage-upgrade) for how schema changes roll out.
 
-The row id is derived from the [application namespace](/docs/5.x/guides/configuration) and the promise name, so two applications sharing a database never share a promise's row, even on MongoDB, where document ids are global. Renaming a promise starts it with fresh state; the old row is left in place.
+The row id is derived from the [application namespace](/docs/guides/configuration) and the promise name, so two applications sharing a database never share a promise's row, even on MongoDB, where document ids are global. Renaming a promise starts it with fresh state; the old row is left in place.
 
 A custom provider without `ITickerPromiseStateStore` keeps promise state in its definitions store instead, as rows with `Kind = Promise` that the dashboard's saved-work pages and `/definitions` routes never list or change. Where that store's column is bounded, the state is shortened to fit, oldest first: findings down to 10, then activity down to 5 entries, then the rest of the findings, the rest of the activity, and dismissals last; settings, the lease, and the counts always stay. A provider with neither store answers promise routes with 501.
 
@@ -292,4 +292,4 @@ An unknown promise is 404. Bodies are JSON (415 otherwise) of at most 16 KB.
 
 The promise engine and its dashboard routes are trim- and AOT-safe: requests are read and written through the same source-generated `JsonTypeInfo` as jobs (so the request type must be in the context passed to `WithJsonContext`), and promise state uses its own generated context. The `matchBy` parts are compiled once per promise; in a native application that uses the expression interpreter, which is fine for a handful of member reads.
 
-The rows are read through your `IQueryable`, so its provider must work in Native AOT. EF Core and MongoDB are managed-only (see [Native AOT](/docs/5.x/guides/native-aot)), and LINQ to objects through `AsQueryable()` is marked `RequiresUnreferencedCode` and `RequiresDynamicCode`. In practice, promises are a managed-runtime feature unless the rows come from an AOT-compatible query provider.
+The rows are read through your `IQueryable`, so its provider must work in Native AOT. EF Core and MongoDB are managed-only (see [Native AOT](/docs/guides/native-aot)), and LINQ to objects through `AsQueryable()` is marked `RequiresUnreferencedCode` and `RequiresDynamicCode`. In practice, promises are a managed-runtime feature unless the rows come from an AOT-compatible query provider.

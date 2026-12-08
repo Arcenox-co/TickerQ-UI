@@ -7,7 +7,7 @@ const examples = [
   {
     label: 'C# workflow', title: 'Run all three steps in one .NET app', file: 'InvoiceWorkflow.cs',
     description: 'Fetch orders, generate invoices, and send the email as C# functions in the same scheduler. Each step keeps its own execution record and retry history.',
-    href: '/docs/5.x/guides/job-chaining', link: 'Define a C# workflow',
+    href: '/docs/guides/job-chaining', link: 'Define a C# workflow',
     code: `var scheduled = await timeTickerManager.AddChainAsync(
     chain => chain
         .WithDescription("Deliver an invoice")
@@ -19,7 +19,7 @@ const examples = [
   {
     label: '.NET SDK', title: 'Connect a separate .NET worker', file: 'Program.cs',
     description: 'Run attributed C# functions in a separate service. Configure the worker with its own name and key, then start the host to register its functions.',
-    href: '/docs/5.x/guides/sdk-workers#register-a-net-function', link: 'Set up the .NET SDK',
+    href: '/docs/guides/sdk-workers#register-a-net-function', link: 'Set up the .NET SDK',
     code: `builder.Services.AddTickerQ(options =>
     options.AddTickerQSdk(worker => worker
         .ConnectToCore(builder.Configuration["TICKERQ_GRPC_URL"]!)
@@ -33,7 +33,7 @@ await host.RunAsync();`,
   {
     label: 'Node.js SDK', title: 'Register a JavaScript handler', file: 'worker.mjs',
     description: 'Register an async handler before starting the worker. Messages written through the context logger appear on the job execution in the dashboard.',
-    href: '/docs/5.x/guides/sdk-workers#register-a-nodejs-function', link: 'Set up the Node.js SDK',
+    href: '/docs/guides/sdk-workers#register-a-nodejs-function', link: 'Set up the Node.js SDK',
     code: `import { TickerQSdk } from '@tickerq/sdk';
 
 const sdk = new TickerQSdk(options => options
@@ -49,7 +49,7 @@ await sdk.start();`,
   {
     label: 'Python SDK', title: 'Describe a job with Python types', file: 'worker.py',
     description: 'Declare a request model and result type on the worker. TickerQ uses that contract to build the request form and records the value the function returns.',
-    href: '/docs/5.x/guides/sdk-workers#register-a-python-function', link: 'Set up the Python SDK',
+    href: '/docs/guides/sdk-workers#register-a-python-function', link: 'Set up the Python SDK',
     code: `class ReportRequest(BaseModel):
     name: str
 
@@ -62,7 +62,7 @@ async def report(ctx: JobContext[ReportRequest]) -> str:
   {
     label: 'Dashboard script', title: 'Publish JavaScript from the dashboard', file: 'QueueDepth.js',
     description: 'With TickerQ.Scripting enabled, an operator can test a draft against a sample request and publish it as a function for schedules and chains.',
-    href: '/docs/5.x/guides/scripting', link: 'Create a dashboard script',
+    href: '/docs/guides/scripting', link: 'Create a dashboard script',
     code: `function run(ctx) {
   const { metric, value, warnAbove } = ctx.request;
   const status = value >= warnAbove ? 'warning' : 'ok';

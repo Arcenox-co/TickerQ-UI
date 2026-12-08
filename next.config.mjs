@@ -1,6 +1,14 @@
+import { readdirSync } from 'node:fs';
+import { getSlugs } from 'fumadocs-core/source';
 import { createMDX } from 'fumadocs-mdx/next';
 
 const withMDX = createMDX();
+
+function articlePaths(directory) {
+  return readdirSync(new URL(directory, import.meta.url), { recursive: true })
+    .filter(file => /\.mdx?$/.test(file))
+    .map(file => getSlugs(file.replaceAll('\\', '/')).join('/'));
+}
 
 /** @type {import('next').NextConfig} */
 const config = {
@@ -25,11 +33,18 @@ const config = {
     inlineCss: true,
   },
   async redirects() {
-    return ['/docs', '/docs/index'].map(source => ({
-      source,
-      destination: '/docs/5.x',
-      permanent: true,
-    }));
+    // Old unversioned links prefer a current article. Only archive-only slugs redirect.
+    const current = new Set(articlePaths('./content/docs-5x/'));
+    const archiveOnly = articlePaths('./content/docs/').filter(slug => !current.has(slug));
+    return [
+      { source: '/docs/index', destination: '/docs', permanent: true },
+      ...archiveOnly.flatMap(slug => [
+        [`/docs/${slug}`, `/docs/legacy/${slug}`],
+        [`/docs/${slug}.mdx`, `/docs/legacy/${slug}.mdx`],
+        [`/llms.mdx/docs/${slug}/content.md`, `/llms.mdx/docs/legacy/${slug}/content.md`],
+        [`/og/docs/${slug}/image.png`, `/og/docs/legacy/${slug}/image.png`],
+      ].map(([source, destination]) => ({ source, destination, permanent: false }))),
+    ];
   },
   async headers() {
     // Only production builds fingerprint their assets. In `next dev`, chunk URLs stay the same

@@ -12,11 +12,11 @@ The [release history](#release-history) lists the latest stable release first. E
 
 The [x.6.0 release](https://github.com/Arcenox-co/TickerQ/releases/tag/v10.6.0) provides .NET packages for .NET 8, 9, 10, and 11. The worker SDKs are also available on [npm](https://www.npmjs.com/package/@tickerq/sdk) and [PyPI](https://pypi.org/project/tickerq-sdk/0.1.0/).
 
-**Before upgrading an EF Core application**, generate and apply the migration from the x.6.0 model. Verify that the database contains `TickerQPromises` before starting the upgraded app. [Review the storage upgrade checklist](/docs/5.x/guides/storage-upgrade#add-sdk-worker-and-script-storage).
+**Before upgrading an EF Core application**, generate and apply the migration from the x.6.0 model. Verify that the database contains `TickerQPromises` before starting the upgraded app. [Review the storage upgrade checklist](/docs/guides/storage-upgrade#add-sdk-worker-and-script-storage).
 
-- Connect [Node.js, .NET, or Python workers](/docs/5.x/guides/sdk-workers) to Core over gRPC. Schedule their functions from the dashboard or combine them in one chain.
-- Use [worker run history](/docs/5.x/guides/worker-operations#inspect-rerun-or-reconcile-a-job) to inspect the exact request for a dispatch, review retries, and reconcile an unknown outcome.
-- [Author scripts in the dashboard](/docs/5.x/guides/scripting), define request fields with defaults, and test a draft before publishing it.
+- Connect [Node.js, .NET, or Python workers](/docs/guides/sdk-workers) to Core over gRPC. Schedule their functions from the dashboard or combine them in one chain.
+- Use [worker run history](/docs/guides/worker-operations#inspect-rerun-or-reconcile-a-job) to inspect the exact request for a dispatch, review retries, and reconcile an unknown outcome.
+- [Author scripts in the dashboard](/docs/guides/scripting), define request fields with defaults, and test a draft before publishing it.
 
 ## Current 5.x documentation highlights
 
@@ -24,48 +24,48 @@ The current 5.x source documentation includes the changes below, compared with t
 
 ### Licensing
 
-- 5.x packages are distributed under the [TickerQ Software License Agreement](/docs/5.x/getting-started/licensing), with a free Community option, a 30-day Evaluation, and a Commercial Subscription. Install the certificate with `UseLicense(...)`; earlier MIT and Apache 2.0 releases keep their original terms.
+- 5.x packages are distributed under the [TickerQ Software License Agreement](/docs/getting-started/licensing), with a free Community option, a 30-day Evaluation, and a Commercial Subscription. Install the certificate with `UseLicense(...)`; earlier MIT and Apache 2.0 releases keep their original terms.
 
 ### Dashboard
 
-- the dashboard is rewritten in React 19 and TypeScript, replacing the Vue 3 (Vuetify and Pinia) dashboard of earlier releases. Its routes load on demand. Authentication is now configured explicitly; see the [5.x upgrade guide](/docs/5.x/getting-started/migration);
-- dashboard host authentication: an account menu with the signed-in user and access level, Sign out through the application's logout endpoint, and [`UseUserNameClaim`](/docs/5.x/dashboard/existing-users#signed-in-user-and-sign-out) to choose the displayed name; when the dashboard uses the application's sign-in, its login page links to it;
-- [node discovery](/docs/5.x/dashboard/clustering), capacity visibility, and store-routed cooperative cancellation across replicas;
+- the dashboard is rewritten in React 19 and TypeScript, replacing the Vue 3 (Vuetify and Pinia) dashboard of earlier releases. Its routes load on demand. Authentication is now configured explicitly; see the [5.x upgrade guide](/docs/getting-started/migration);
+- dashboard host authentication: an account menu with the signed-in user and access level, Sign out through the application's logout endpoint, and [`UseUserNameClaim`](/docs/dashboard/existing-users#signed-in-user-and-sign-out) to choose the displayed name; when the dashboard uses the application's sign-in, its login page links to it;
+- [node discovery](/docs/dashboard/clustering), capacity visibility, and store-routed cooperative cancellation across replicas;
 - server-side status and search filters on the time tickers page;
 - ephemeral create-form test runs, saved one-time drafts, and reusable time/cron chain templates;
 - production SignalR guidance and `ConfigureSignalR(...)` support for Redis or managed backplanes, with reconnect recovery and bounded consistency refreshes;
 - The AI assistant (**AI → Chat AI**) with persistent proposal cards, structured run investigations, optional source excerpts, automatic diagnosis deduplication, and a shared multi-node model-call budget;
-- assistant [connection status](/docs/5.x/dashboard/ai-assistant#connection-status) that shows whether a local or hosted model answers and where messages go, setup guidance when no model is connected, and [schedule policy](/docs/5.x/dashboard/ai-assistant#schedule-policies) listing, preview, and proposal cards.
+- assistant [connection status](/docs/dashboard/ai-assistant#connection-status) that shows whether a local or hosted model answers and where messages go, setup guidance when no model is connected, and [schedule policy](/docs/dashboard/ai-assistant#schedule-policies) listing, preview, and proposal cards.
 
 ### Scheduling and chains
 
 - type-safe `AddChainAsync` builders with `ThenMany` durable groups and outcome joins;
 - recurring chains, parent-result propagation, progress reporting, and retry from a selected chain step or group;
-- [`SeedCronTickers`](/docs/5.x/guides/scheduling/cron-ticker#seed-cron-tickers) declares code-owned cron schedules with the recurring-chain builder (time zone, schedule policy, request, retries, and chain steps), validated like `AddChainAsync` and reconciled once per epoch without duplicates; `[TickerFunction]` and `WithCron(...)` no longer accept a cron expression;
-- [`SeedTimeTickers`](/docs/5.x/guides/scheduling/time-ticker#seed-one-time-work) declares one-time startup work with the same chain builder, created once per key; it replaces `AddOnceAsync`, which is no longer part of the manager API;
-- automatic [reconciliation epochs](/docs/5.x/guides/configuration#reconciliation-epoch): TickerQ fingerprints functions, request contracts, and seeds, reconciles when they change, and fences hosts running an earlier deployment, so `UseReconciliationEpoch` is no longer required; [`SeedSchedulePolicies`](/docs/5.x/guides/schedule-policies/business-calendars) declares code-owned policies;
-- schedule policies: reusable [business calendars](/docs/5.x/guides/schedule-policies/business-calendars) for time tickers, cron tickers, and chain roots, plus per-schedule [late-start and cron catch-up rules](/docs/5.x/guides/schedule-policies/late-starts) that replace the removed `SkipStaleCronOccurrencesOnStartup(...)` option;
-- [`UseApplicationNamespace("orders", builder.Environment)`](/docs/5.x/guides/configuration#separate-environments) gives each environment sharing a store its own namespace;
-- new [manager operations](/docs/5.x/guides/managers#wait-for-a-job-and-read-its-result): `WaitForCompletionAsync` and `GetOutcomeAsync` return a job's or cron occurrence's status and published result, `RescheduleAsync` moves a job that has not started, `CancelPendingAsync<TFunction>()` cancels a function's pending jobs, and cron `GetNextOccurrencesAsync` lists upcoming run times;
-- manager [reads and bulk deletes](/docs/5.x/guides/managers#read-and-delete-in-bulk): time and cron `GetAsync`, `ListAsync` (all, by filter, or by function), and `DeleteAsync` by filter, which skips running work, protected chains, and seeded crons; `TickerResult.EnsureSuccess()` rethrows a failed operation's exception;
-- a [test clock](/docs/5.x/guides/progress-retries-testing#control-time-in-automated-tests): an `ITickerClock` registered after `AddTickerQ` sets what the managers treat as now;
+- [`SeedCronTickers`](/docs/guides/scheduling/cron-ticker#seed-cron-tickers) declares code-owned cron schedules with the recurring-chain builder (time zone, schedule policy, request, retries, and chain steps), validated like `AddChainAsync` and reconciled once per epoch without duplicates; `[TickerFunction]` and `WithCron(...)` no longer accept a cron expression;
+- [`SeedTimeTickers`](/docs/guides/scheduling/time-ticker#seed-one-time-work) declares one-time startup work with the same chain builder, created once per key; it replaces `AddOnceAsync`, which is no longer part of the manager API;
+- automatic [reconciliation epochs](/docs/guides/configuration#reconciliation-epoch): TickerQ fingerprints functions, request contracts, and seeds, reconciles when they change, and fences hosts running an earlier deployment, so `UseReconciliationEpoch` is no longer required; [`SeedSchedulePolicies`](/docs/guides/schedule-policies/business-calendars) declares code-owned policies;
+- schedule policies: reusable [business calendars](/docs/guides/schedule-policies/business-calendars) for time tickers, cron tickers, and chain roots, plus per-schedule [late-start and cron catch-up rules](/docs/guides/schedule-policies/late-starts) that replace the removed `SkipStaleCronOccurrencesOnStartup(...)` option;
+- [`UseApplicationNamespace("orders", builder.Environment)`](/docs/guides/configuration#separate-environments) gives each environment sharing a store its own namespace;
+- new [manager operations](/docs/guides/managers#wait-for-a-job-and-read-its-result): `WaitForCompletionAsync` and `GetOutcomeAsync` return a job's or cron occurrence's status and published result, `RescheduleAsync` moves a job that has not started, `CancelPendingAsync<TFunction>()` cancels a function's pending jobs, and cron `GetNextOccurrencesAsync` lists upcoming run times;
+- manager [reads and bulk deletes](/docs/guides/managers#read-and-delete-in-bulk): time and cron `GetAsync`, `ListAsync` (all, by filter, or by function), and `DeleteAsync` by filter, which skips running work, protected chains, and seeded crons; `TickerResult.EnsureSuccess()` rethrows a failed operation's exception;
+- a [test clock](/docs/guides/progress-retries-testing#control-time-in-automated-tests): an `ITickerClock` registered after `AddTickerQ` sets what the managers treat as now;
 - `TickerFunctionContext.ParentId` identifies the owning cron definition for a cron occurrence and the parent time ticker for a chain step.
 
 ### Storage
 
-- EF Core support for MariaDB, CockroachDB, YugabyteDB, and Oracle Database alongside SQLite, SQL Server, PostgreSQL, and MySQL, each verified by a relational conformance suite; see [supported databases](/docs/5.x/entity-framework#supported-databases);
+- EF Core support for MariaDB, CockroachDB, YugabyteDB, and Oracle Database alongside SQLite, SQL Server, PostgreSQL, and MySQL, each verified by a relational conformance suite; see [supported databases](/docs/entity-framework#supported-databases);
 - Oracle Database 19c and 21c with the provider's default settings: TickerQ's boolean columns are `NUMBER(1)` and its queries avoid SQL `BOOLEAN`, so migrations no longer fail with `ORA-00904: "FALSE": invalid identifier`;
 - MariaDB and MySQL through `Microting.EntityFrameworkCore.MySql`, the EF Core 10 fork of Pomelo: crons and time tickers run instead of being skipped;
 - `dotnet ef migrations add` finds the dedicated `TickerQDbContext` in a new project, without a design-time factory;
-- a [MongoDB persistence provider](/docs/5.x/mongodb), and public `TickerQ.Utilities` projection helpers so third-party providers can implement `ITickerPersistenceProvider`;
-- Redis can reuse your application's connection through [`ConnectionMultiplexer` or `ConnectionMultiplexerFactory`](/docs/5.x/redis); TickerQ registers its Redis services as keyed singletons so they do not replace the host's own;
+- a [MongoDB persistence provider](/docs/mongodb), and public `TickerQ.Utilities` projection helpers so third-party providers can implement `ITickerPersistenceProvider`;
+- Redis can reuse your application's connection through [`ConnectionMultiplexer` or `ConnectionMultiplexerFactory`](/docs/redis); TickerQ registers its Redis services as keyed singletons so they do not replace the host's own;
 - `TickerQ.EntityFrameworkCore` no longer depends on `FlexLabs.EntityFrameworkCore.Upsert`; applications that call `Upsert(...)` themselves need their own package reference;
 - additive EF mappings for progress/retry state, cluster control, saved definitions, execution logs, and assistant operations; the related runtime features remain opt-in.
 
 ### Runtime and observability
 
-- [Native AOT](/docs/5.x/guides/native-aot) publishing for the scheduler, the dashboard, and the optional packages, validated against installed packages;
-- tracing is built into the core package: call `options.EnableActivitySource()` and subscribe to the `TickerQ` source, or use the [OpenTelemetry package](/docs/5.x/opentelemetry); OpenTelemetry dependencies are updated to 1.15.3 for a CVE fix;
+- [Native AOT](/docs/guides/native-aot) publishing for the scheduler, the dashboard, and the optional packages, validated against installed packages;
+- tracing is built into the core package: call `options.EnableActivitySource()` and subscribe to the `TickerQ` source, or use the [OpenTelemetry package](/docs/opentelemetry); OpenTelemetry dependencies are updated to 1.15.3 for a CVE fix;
 - overdue work stays eligible after downtime and drains in bounded batches with capacity backpressure, and scheduled jobs check their absolute due time before dispatch;
 - lower runtime memory use: bounded in-memory state, fewer logging allocations, and request-schema registrations that can be collected.
 
@@ -75,7 +75,7 @@ The current 5.x source documentation includes the changes below, compared with t
 - the Redis provider loads an occurrence's `CronTicker` when acquiring it, instead of throwing a `NullReferenceException`;
 - dashboard time-series charts are no longer empty for the graph date-range endpoints;
 - the dashboard's ticker-request route sends the ticker's GUID instead of the literal `id`;
-- build-time OpenAPI generation (`Microsoft.Extensions.ApiDescription.Server`) no longer starts TickerQ, so `dotnet build` does not need a reachable or migrated database; see [build-time OpenAPI generation](/docs/5.x/guides/troubleshooting#build-time-openapi-generation);
+- build-time OpenAPI generation (`Microsoft.Extensions.ApiDescription.Server`) no longer starts TickerQ, so `dotnet build` does not need a reachable or migrated database; see [build-time OpenAPI generation](/docs/guides/troubleshooting#build-time-openapi-generation);
 - `TickerFunctionProvider.TickerFunctions` and the request-type mirrors can no longer be replaced after the registry is built;
 - the source generator no longer produces `CS0136` when a function's class constructor has a `serviceProvider` parameter.
 
@@ -91,4 +91,4 @@ Check the release entry and published NuGet version before relying on a document
 - **Use matching package versions** throughout your application. Check the [available NuGet versions](https://www.nuget.org/packages/TickerQ#versions-body-tab) for your .NET target; a GitHub release can appear before package publishing finishes.
 - **Check the release channel.** Beta and Preview entries are prereleases. A documented feature does not make its package a stable release.
 
-Moving from an earlier version? Start with the [5.x upgrade guide](/docs/5.x/getting-started/migration).
+Moving from an earlier version? Start with the [5.x upgrade guide](/docs/getting-started/migration).

@@ -87,7 +87,7 @@ public class SendInvoiceJob(ILogger<SendInvoiceJob> logger)
 internal partial class InvoiceJsonContext : JsonSerializerContext;
 ```
 
-Add `Invoices.Send` as an `OnSuccess` child of `Invoices.Create` using the [chain guide](/docs/5.x/guides/job-chaining). A grandchild sees its own parent's result, not the root's. A parallel `InProgress` child cannot depend on an output that its parent has not committed yet.
+Add `Invoices.Send` as an `OnSuccess` child of `Invoices.Create` using the [chain guide](/docs/guides/job-chaining). A grandchild sees its own parent's result, not the root's. A parallel `InProgress` child cannot depend on an output that its parent has not committed yet.
 
 Branches inside a durable `ThenMany` group receive the committed result of the executable step immediately before the group. Group outcome continuations receive that same upstream result. Results from several branches are not merged automatically because their contracts may differ; publish a deliberate aggregate in a separate step when the workflow needs one.
 
@@ -111,7 +111,7 @@ A third overload, `SetResult(value, jsonTypeInfo, TickerResultContract)`, also r
 
 `ITickerFunction.ExecuteAsync` returns `Task`; its result is published explicitly through the context. The generic argument in `ITickerFunction<TRequest>` describes the **request**, not the result. Both interfaces support the same `SetResult` and `GetParentResult` methods.
 
-The example below extends your existing host setup. Register both classes before `builder.Build()` and `app.UseTickerQ()`. If you already use the basic `CleanupJob` from the [registration guide](/docs/5.x/guides/function-registration), replace that class with this version and keep only one registration.
+The example below extends your existing host setup. Register both classes before `builder.Build()` and `app.UseTickerQ()`. If you already use the basic `CleanupJob` from the [registration guide](/docs/guides/function-registration), replace that class with this version and keep only one registration.
 
 ```csharp
 using Microsoft.Extensions.Logging;
@@ -185,7 +185,7 @@ if (!scheduled.IsSucceeded)
     throw scheduled.Exception;
 ```
 
-These ungrouped registrations use the class names as their function names. Leave the child's `ExecutionTime` unset so it runs after its parent succeeds. The summary reads the saved `CleanupResult`; it does not receive a replacement request. The same result APIs work inside [recurring chains](/docs/5.x/guides/recurring-chains).
+These ungrouped registrations use the class names as their function names. Leave the child's `ExecutionTime` unset so it runs after its parent succeeds. The summary reads the saved `CleanupResult`; it does not receive a replacement request. The same result APIs work inside [recurring chains](/docs/guides/recurring-chains).
 
 Do not add `[TickerFunction]` to these mapped methods. The current `MapTicker` builder has no `WithResultType` option: explicit publication supports passing the value to children, but it does not declare the generated output contract/schema provided by the attribute's `ResultType`. `CleanupJsonContext` supplies generated serialization metadata for the result value.
 
@@ -205,7 +205,7 @@ builder.Services.AddTickerQ(options =>
 });
 ```
 
-TickerQ resolves typed registrations during startup. In a reflection-free application, an omitted type produces a clear `No JsonTypeInfo was available` startup failure instead of failing when the first job runs. If your application owns several contexts, combine them with `JsonTypeInfoResolver.Combine(...)`. The complete setup and supported package boundary are in [Native AOT](/docs/5.x/guides/native-aot).
+TickerQ resolves typed registrations during startup. In a reflection-free application, an omitted type produces a clear `No JsonTypeInfo was available` startup failure instead of failing when the first job runs. If your application owns several contexts, combine them with `JsonTypeInfoResolver.Combine(...)`. The complete setup and supported package boundary are in [Native AOT](/docs/guides/native-aot).
 
 An explicit request overload is also available:
 
@@ -216,7 +216,7 @@ var payload = TickerHelper.CreateTickerRequest(
 
 `ConfigureRequestJsonOptions(...)` customizes request serialization. `UseGZipCompression()` opts into request compression; it does not enable execution-log persistence. Keep serialization configuration consistent across producers and workers.
 
-Treat a change to a stored request's required fields or types as a deployment change. Inspect pending jobs before rollout and investigate contract-drift diagnostics. A changed contract changes the [startup fingerprint](/docs/5.x/guides/configuration#reconciliation-epoch), so hosts still running the old contract stop acquiring work as soon as the new deployment activates. Do not disable validation merely to run an incompatible payload.
+Treat a change to a stored request's required fields or types as a deployment change. Inspect pending jobs before rollout and investigate contract-drift diagnostics. A changed contract changes the [startup fingerprint](/docs/guides/configuration#reconciliation-epoch), so hosts still running the old contract stop acquiring work as soon as the new deployment activates. Do not disable validation merely to run an incompatible payload.
 
 A missing parent result and a result containing JSON `null` are different. `HasParentResult` tests presence; it does not guarantee a non-null deserialized value. `GetParentResult` throws when no result was published and rejects unsupported envelope versions. Handle nullable business results explicitly.
 
@@ -242,4 +242,4 @@ var payload = TickerHelper.CreateTickerRequest(
 
 The explicit `JsonTypeInfo<T>` overload is useful when you already own the serialization context. Include all required request and result types in generated metadata, and verify your published application with trimming enabled. The source generator creates dispatch and contract registrations; it does not replace the application's `System.Text.Json` context for arbitrary DTOs.
 
-Core generated dispatch does not make every optional component AOT-compatible. The current verified providers and exclusions are listed in the [Native AOT guide](/docs/5.x/guides/native-aot); successful compilation of an ordinary .NET build is not an AOT compatibility test.
+Core generated dispatch does not make every optional component AOT-compatible. The current verified providers and exclusions are listed in the [Native AOT guide](/docs/guides/native-aot); successful compilation of an ordinary .NET build is not an AOT compatibility test.

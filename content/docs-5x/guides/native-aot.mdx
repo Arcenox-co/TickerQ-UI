@@ -83,7 +83,7 @@ var parentResult = context.GetParentResult(
     JobJsonContext.Default.OrderResult);
 ```
 
-The convenience `SetResult(value)` and `GetParentResult<T>()` overloads use reflection metadata and are not Native-AOT-safe. See [requests and results](/docs/5.x/guides/requests-results) for request creation, committed results, and chain behavior.
+The convenience `SetResult(value)` and `GetParentResult<T>()` overloads use reflection metadata and are not Native-AOT-safe. See [requests and results](/docs/guides/requests-results) for request creation, committed results, and chain behavior.
 
 ## Redis
 
@@ -103,7 +103,7 @@ options.AddStackExchangeRedis(redis =>
 
 The verified Native AOT path covers:
 
-- in-memory scheduling, typed requests, time chains, cron occurrences, cancellation, time-zone-aware [schedule policies](/docs/5.x/guides/schedule-policies/business-calendars) with registered date providers and their dashboard endpoints, dashboard reads, and dashboard write authorization;
+- in-memory scheduling, typed requests, time chains, cron occurrences, cancellation, time-zone-aware [schedule policies](/docs/guides/schedule-policies/business-calendars) with registered date providers and their dashboard endpoints, dashboard reads, and dashboard write authorization;
 - Redis scheduling, typed payloads, chains, point reads, and paginated dashboard queries;
 - encrypted integration settings and the scheduler integration event path; and
 - OpenTelemetry enqueue, execution, and completion activities.

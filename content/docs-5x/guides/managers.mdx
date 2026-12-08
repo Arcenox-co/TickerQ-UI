@@ -25,14 +25,14 @@ Inject `ITimeTickerManager<TimeTickerEntity>` or `ICronTickerManager<CronTickerE
 | Repeat work immediately | `RunNowAsync`, then inspect its persisted outcome |
 | Retry a settled chain from one step | Time `RetryFromAsync` |
 | Re-run one existing cron occurrence | Cron `RerunOccurrenceAsync` |
-| Remove old history automatically | [Job retention](/docs/5.x/guides/retention) |
+| Remove old history automatically | [Job retention](/docs/guides/retention) |
 
 ## Time ticker operations
 
 | Method | Behavior |
 | --- | --- |
 | `AddAsync(entity, ct)` | Validate and persist a new job or complete chain independently |
-| `AddChainAsync(chain => ..., ct)` | Build a [one-time chain](/docs/5.x/guides/job-chaining) with the fluent builder and persist it like `AddAsync` |
+| `AddChainAsync(chain => ..., ct)` | Build a [one-time chain](/docs/guides/job-chaining) with the fluent builder and persist it like `AddAsync` |
 | `StageAsync(entity, ct)` | Track a new job/chain in the same scoped EF application context as business data; caller saves and commits |
 | `UpdateAsync(entity, ct)` | Update an eligible job; this is not a direct status setter |
 | `ReplaceChainAsync(rootId, newRoot, ct)` | Validate and replace an eligible complete graph atomically, preserving the original if replacement fails |
@@ -50,19 +50,19 @@ Inject `ITimeTickerManager<TimeTickerEntity>` or `ICronTickerManager<CronTickerE
 | `DeleteAsync(id, ct)` | Remove an eligible job/chain, subject to ownership and deletion checks |
 | `DeleteAsync(filter, ct)` | Remove every matching job/chain that is safe to delete; see [read and delete in bulk](#read-and-delete-in-bulk) |
 
-`AddBatchAsync`, `UpdateBatchAsync`, and `DeleteBatchAsync` are also available. Batch atomicity depends on the operation and provider; do not assume multiple independent calls form one transaction. Use [EF staging](/docs/5.x/entity-framework/transactional-scheduling) for new jobs that must commit with business data.
+`AddBatchAsync`, `UpdateBatchAsync`, and `DeleteBatchAsync` are also available. Batch atomicity depends on the operation and provider; do not assume multiple independent calls form one transaction. Use [EF staging](/docs/entity-framework/transactional-scheduling) for new jobs that must commit with business data.
 
 Typed `AddAsync<TFunction>(TimeSchedule, ct)` and
 `AddAsync<TFunction, TRequest>(TimeSchedule, request, ct)` preserve the same manager result contract
 while adding policy, blocked-time, and missed-execution settings. See
-[business calendars](/docs/5.x/guides/schedule-policies/business-calendars) and [late starts and catch-up](/docs/5.x/guides/schedule-policies/late-starts).
+[business calendars](/docs/guides/schedule-policies/business-calendars) and [late starts and catch-up](/docs/guides/schedule-policies/late-starts).
 
 ## Cron operations and identifiers
 
 | Method | Identifier / behavior |
 | --- | --- |
 | `AddAsync(entity, ct)` | Create a recurring definition, optionally with a chain template |
-| `AddChainAsync(chain => ..., ct)` | Create a definition with a [recurring chain](/docs/5.x/guides/recurring-chains) template from the fluent builder |
+| `AddChainAsync(chain => ..., ct)` | Create a definition with a [recurring chain](/docs/guides/recurring-chains) template from the fluent builder |
 | `StageAsync(entity, ct)` | Stage a new definition in the scoped EF application context |
 | `UpdateAsync(entity, ct)` | Update the schedule definition |
 | `SetEnabledAsync(cronId, enabled, ct)` | Pause/resume future scheduling; running work continues |
@@ -98,7 +98,7 @@ Inject `ISchedulePolicyManager` to manage namespace-scoped calendar definitions:
 | `FindNextAllowedAsync(name, instant, ct)` | Find the next allowed instant |
 | `PreviewCronAsync(...)` | Preview allowed and blocked cron candidates without creating occurrences |
 
-Declare code-owned definitions with [`SeedSchedulePolicies(...)`](/docs/5.x/guides/schedule-policies/business-calendars). Use
+Declare code-owned definitions with [`SeedSchedulePolicies(...)`](/docs/guides/schedule-policies/business-calendars). Use
 `CreateAsync`/`UpdateAsync` for operator-owned policies created through application code. The
 dashboard uses the same manager contract and passes the displayed revision as `expectedVersion`.
 
@@ -133,7 +133,7 @@ Delete, cron update, `CancelAsync`, and `RequestCancellationAsync` calls can suc
 
 `StageAsync` is different: it returns the tracked entity and **throws** on invalid input or unsupported configuration. It has not persisted anything until you save and commit the context.
 
-Once a mutation commits, a failed dashboard refresh notification does not undo it. Avoid blindly repeating a creation call after an uncertain network response: it may create another job. Make business effects idempotent as described in [reliability](/docs/5.x/guides/reliability).
+Once a mutation commits, a failed dashboard refresh notification does not undo it. Avoid blindly repeating a creation call after an uncertain network response: it may create another job. Make business effects idempotent as described in [reliability](/docs/guides/reliability).
 
 ## Wait for a job and read its result
 
@@ -156,7 +156,7 @@ if (outcome is { IsSucceeded: true, HasResult: true })
 A job counts as completed once it is Done, DueDone, Failed, Cancelled, or Skipped; retries happen
 before that. After the timeout the method returns the latest stored outcome, so check `IsCompleted`
 rather than catching an exception. It returns `null` when the job does not exist, for example after
-[retention](/docs/5.x/guides/retention) removed it. The store is polled, starting at 100 ms and
+[retention](/docs/guides/retention) removed it. The store is polled, starting at 100 ms and
 backing off to once a second, so it works whichever replica runs the job. A chain root completes
 before its steps run; wait on the step whose result you need. In a Native AOT application, use
 `GetResult(typeInfo)` with source-generated serializer metadata.
@@ -165,7 +165,7 @@ For a cron, pass the occurrence ID, for example the one returned by `RunNowAsync
 
 ## Read and delete in bulk
 
-`ListAsync` returns standalone jobs and chain roots, with each chain's steps in `Children`. A filter is matched against roots only, so a filter on a step's function finds nothing unless its root also matches. Reads cover only this application's [namespace](/docs/5.x/guides/configuration#separate-environments). Large stores return every match, so filter as narrowly as you can.
+`ListAsync` returns standalone jobs and chain roots, with each chain's steps in `Children`. A filter is matched against roots only, so a filter on a step's function finds nothing unless its root also matches. Reads cover only this application's [namespace](/docs/guides/configuration#separate-environments). Large stores return every match, so filter as narrowly as you can.
 
 ```csharp
 var pendingExports = await timeManager.ListAsync(
@@ -182,7 +182,7 @@ var reportCrons = await cronManager.ListAsync<ReportJob>(cancellationToken);
 (await cronManager.DeleteAsync(x => x.Function == "ReportJob", cancellationToken)).EnsureSuccess();
 ```
 
-The cron overload deletes definitions with their occurrences, but keep crons declared with [`SeedCronTickers`](/docs/5.x/guides/scheduling/cron-ticker#seed-cron-tickers): their code owns them, so remove them from the seed instead. To stop jobs without deleting their history, use `CancelPendingAsync<TFunction>` or `SetEnabledAsync`.
+The cron overload deletes definitions with their occurrences, but keep crons declared with [`SeedCronTickers`](/docs/guides/scheduling/cron-ticker#seed-cron-tickers): their code owns them, so remove them from the seed instead. To stop jobs without deleting their history, use `CancelPendingAsync<TFunction>` or `SetEnabledAsync`.
 
 ## Run, retry, and cancel on demand
 
@@ -199,12 +199,12 @@ inside other chains are left alone; cancel those chains with `CancelAsync`. Cron
 creating occurrences, so pause them with `SetEnabledAsync`. `AffectedRows` counts every cancelled
 job, chain steps included.
 
-`RequestCancellationAsync` first signals a matching execution on the current host. If the execution runs elsewhere and the provider supports cluster control, the manager writes a cancellation command for the owning node. The command expires after about 30 seconds. All built-in providers (EF Core, MongoDB, Redis, and in-memory) support this; in-memory storage only reaches hosts that share its process state. `AffectedRows` is 1 when the local signal or the command was accepted and 0 when no running execution could be targeted. Neither result proves that the function has exited. See [cross-node cancellation](/docs/5.x/dashboard/clustering#cross-node-cancellation).
+`RequestCancellationAsync` first signals a matching execution on the current host. If the execution runs elsewhere and the provider supports cluster control, the manager writes a cancellation command for the owning node. The command expires after about 30 seconds. All built-in providers (EF Core, MongoDB, Redis, and in-memory) support this; in-memory storage only reaches hosts that share its process state. `AffectedRows` is 1 when the local signal or the command was accepted and 0 when no running execution could be targeted. Neither result proves that the function has exited. See [cross-node cancellation](/docs/dashboard/clustering#cross-node-cancellation).
 
 ## Seed one-time work
 
-Declare startup work with [`SeedTimeTickers`](/docs/5.x/guides/scheduling/time-ticker#seed-one-time-work), which creates one ticker per key. Use a seeder callback only when the work depends on logic the declaration builder cannot express. Seeder callbacks run whenever startup reconciles, which happens when a deployment's startup inputs change; changing only the callback does not trigger it. `AddAsync` and `AddChainAsync` have no key, so a seeder that calls them adds another job each time.
+Declare startup work with [`SeedTimeTickers`](/docs/guides/scheduling/time-ticker#seed-one-time-work), which creates one ticker per key. Use a seeder callback only when the work depends on logic the declaration builder cannot express. Seeder callbacks run whenever startup reconciles, which happens when a deployment's startup inputs change; changing only the callback does not trigger it. `AddAsync` and `AddChainAsync` have no key, so a seeder that calls them adds another job each time.
 
-To seed recurring schedules, use [`SeedCronTickers`](/docs/5.x/guides/scheduling/cron-ticker#seed-cron-tickers) rather than a cron seeder. Cron manager `AddAsync` has no key, so a cron seeder adds another copy each time startup reconciles; `SeedCronTickers` keeps one row per key and retires schedules you remove.
+To seed recurring schedules, use [`SeedCronTickers`](/docs/guides/scheduling/cron-ticker#seed-cron-tickers) rather than a cron seeder. Cron manager `AddAsync` has no key, so a cron seeder adds another copy each time startup reconciles; `SeedCronTickers` keeps one row per key and retires schedules you remove.
 
-On a scheduler host, manager mutations wait until startup activation completes. Do not await them before `app.Run()`, because activation only starts with the host and the call would never return. Put startup work in `UseTickerSeeder`, or run it after the application has started. See [a manager call never returns](/docs/5.x/guides/troubleshooting#a-manager-call-never-returns).
+On a scheduler host, manager mutations wait until startup activation completes. Do not await them before `app.Run()`, because activation only starts with the host and the call would never return. Put startup work in `UseTickerSeeder`, or run it after the application has started. See [a manager call never returns](/docs/guides/troubleshooting#a-manager-call-never-returns).

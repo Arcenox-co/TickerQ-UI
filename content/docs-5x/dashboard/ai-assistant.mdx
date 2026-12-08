@@ -129,7 +129,7 @@ Action cards show the relevant function or chain steps, schedule and time zone, 
 
 **Changes require an explicit action on the card.** Model tools never write data or send test messages. If confirmation fails, the dashboard shows a **Failed to apply** notification and leaves the card pending; cards are only ever pending, applied, or dismissed.
 
-One-time job and one-time chain cards save a [non-executable draft](/docs/5.x/dashboard/saved-work). Review and edit that draft in the builder, then activate it separately. This prevents an assistant-created proposal from becoming runnable immediately. Cron schedules and recurring chains use their own confirmation cards because they create or update cron definitions.
+One-time job and one-time chain cards save a [non-executable draft](/docs/dashboard/saved-work). Review and edit that draft in the builder, then activate it separately. This prevents an assistant-created proposal from becoming runnable immediately. Cron schedules and recurring chains use their own confirmation cards because they create or update cron definitions.
 
 Confirmation uses the normal authenticated dashboard APIs, including their read-only,
 license and integration-management checks. Execution cards recheck observed status

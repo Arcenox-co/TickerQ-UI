@@ -47,7 +47,7 @@ Implement `ITickerExceptionHandler` from `TickerQ.Utilities.Interfaces` and regi
 
 The handler is registered as a **singleton**. Keep it thread-safe and create a service scope if it needs scoped database services. The runtime awaits these callbacks; keep them short and do not treat them as a durable event queue. Cancelling a pending job without running it does not invoke an execution exception callback.
 
-For terminal-failure alerts, delivery retries, and recovery messages configured in the dashboard, use [Integrations](/docs/5.x/integrations). Its alert rules are distinct from these per-attempt application hooks.
+For terminal-failure alerts, delivery retries, and recovery messages configured in the dashboard, use [Integrations](/docs/integrations). Its alert rules are distinct from these per-attempt application hooks.
 
 ## Recovery after a worker stops
 
@@ -60,7 +60,7 @@ For terminal-failure alerts, delivery retries, and recovery messages configured 
 
 Set it on `TimeTickerEntity`, on `CronTickerEntity` for its occurrences, or on each `CronChainNode`. The scheduler's default stale-restart limit is three. This counter is separate from `Retries`, which handles failures returned by a live function. Recovery requires a provider that supports leases.
 
-Choosing `Cancel` does not establish exactly-once processing: an external operation may already have succeeded before the worker stopped, and manual reruns remain possible. Use a business idempotency key for side effects. See [lease recovery](/docs/5.x/guides/reliability#lease-renewal--stale-job-recovery).
+Choosing `Cancel` does not establish exactly-once processing: an external operation may already have succeeded before the worker stopped, and manual reruns remain possible. Use a business idempotency key for side effects. See [lease recovery](/docs/guides/reliability#lease-renewal--stale-job-recovery).
 
 ## Cancel a pending time ticker
 
@@ -78,7 +78,7 @@ Pending Idle/Queued work and its pending children are cancelled together. This d
 var result = await timeTickerManager.RequestCancellationAsync(jobId, cancellationToken);
 ```
 
-A cron manager takes the **occurrence ID**. The manager first signals a matching execution in the current host/runtime. If the execution is running on another node and the provider supports cluster control, it writes a cancellation command for the owning node instead. The command expires after about 30 seconds. All built-in providers (EF Core, MongoDB, Redis, and in-memory) support cluster control; in-memory storage only reaches hosts that share its process state. See [cross-node cancellation](/docs/5.x/dashboard/clustering#cross-node-cancellation).
+A cron manager takes the **occurrence ID**. The manager first signals a matching execution in the current host/runtime. If the execution is running on another node and the provider supports cluster control, it writes a cancellation command for the owning node instead. The command expires after about 30 seconds. All built-in providers (EF Core, MongoDB, Redis, and in-memory) support cluster control; in-memory storage only reaches hosts that share its process state. See [cross-node cancellation](/docs/dashboard/clustering#cross-node-cancellation).
 
 `AffectedRows` is 1 when the local signal or the command was accepted and 0 when no running execution could be targeted. A successful request does not prove the function has exited.
 
@@ -91,4 +91,4 @@ cancellationToken.ThrowIfCancellationRequested();
 
 A handler can also stop its own execution by calling `context.RequestCancellation()`. This cancels the token passed to the function. When the function then throws `OperationCanceledException`, the execution is recorded as **Cancelled** and is not retried.
 
-Use the dashboard's cancellation confirmation to see which operation applies. Observe the subsequent status and logs before assuming the execution has stopped. For leases, stale recovery, and shutdown behavior, see [reliability](/docs/5.x/guides/reliability).
+Use the dashboard's cancellation confirmation to see which operation applies. Observe the subsequent status and logs before assuming the execution has stopped. For leases, stale recovery, and shutdown behavior, see [reliability](/docs/guides/reliability).

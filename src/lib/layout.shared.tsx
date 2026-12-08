@@ -10,11 +10,11 @@ export const fdLayoutWidthStyle = {
 } as CSSProperties;
 
 export const linkItems: LinkItemType[] = [
-  { type: "main", text: "5.x docs", url: "/docs/5.x", on: "nav" },
+  { type: "main", text: "Docs", url: "/docs", on: "nav" },
   {
     type: "main",
     text: "Changelog",
-    url: "/docs/5.x/changelog",
+    url: "/docs/changelog",
     on: "nav",
   },
   {

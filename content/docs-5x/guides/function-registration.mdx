@@ -11,7 +11,7 @@ TickerQ supports three registration styles. Use the one that fits your applicati
 | `[TickerFunction]` | Job methods with generated dispatch and request/result metadata | Annotate a method; the source generator discovers it |
 | Delegate | A small handler registered during startup | `builder.Services.MapTicker("Name", handler)` |
 
-Register functions before `builder.Build()` and `app.UseTickerQ()`. These examples extend the [quick start](/docs/5.x/getting-started/quick-start); keep its TickerQ registration and runtime identity.
+Register functions before `builder.Build()` and `app.UseTickerQ()`. These examples extend the [quick start](/docs/getting-started/quick-start); keep its TickerQ registration and runtime identity.
 
 ## ITickerFunction (default)
 
@@ -45,7 +45,7 @@ if (!result.IsSucceeded)
     throw result.Exception;
 ```
 
-For a typed request, implement `ITickerFunction<TRequest>`, register with `MapTicker<TFunction, TRequest>()`, then call `AddAsync<TFunction, TRequest>(executionTime, request, cancellationToken)`. Cron managers have the equivalent overload with a cron expression instead of an execution time. The typed `TimeSchedule` and `CronSchedule` overloads add a business calendar, a late-start rule, and, for cron, a per-schedule time zone; see [time tickers](/docs/5.x/guides/scheduling/time-ticker#business-calendars-and-late-starts) and [cron tickers](/docs/5.x/guides/scheduling/cron-ticker#time-zones-calendars-and-catch-up). Use entity-based creation when setting retries, timeouts, overlap, or chain templates.
+For a typed request, implement `ITickerFunction<TRequest>`, register with `MapTicker<TFunction, TRequest>()`, then call `AddAsync<TFunction, TRequest>(executionTime, request, cancellationToken)`. Cron managers have the equivalent overload with a cron expression instead of an execution time. The typed `TimeSchedule` and `CronSchedule` overloads add a business calendar, a late-start rule, and, for cron, a per-schedule time zone; see [time tickers](/docs/guides/scheduling/time-ticker#business-calendars-and-late-starts) and [cron tickers](/docs/guides/scheduling/cron-ticker#time-zones-calendars-and-catch-up). Use entity-based creation when setting retries, timeouts, overlap, or chain templates.
 
 ## [TickerFunction] attribute
 
@@ -112,7 +112,7 @@ Confirm the expected names in **About → Functions** after startup.
 
 A class implementing `ITickerFunction` can publish output for a child even though `ExecuteAsync` returns `Task`. Call `context.SetResult(value, jsonTypeInfo)` inside the parent and `context.GetParentResult(jsonTypeInfo)` inside an `OnSuccess` child. `ITickerFunction<TRequest>` supports the same pattern; `TRequest` remains the input type.
 
-Follow the [CleanupJob → CleanupSummaryJob example](/docs/5.x/guides/requests-results#publish-from-an-itickerfunction-class) for the result DTO, both handlers, generated JSON metadata, registration, and chain scheduling. Attribute-based `ResultType` is a different registration path; do not add `[TickerFunction]` to a method already registered through `MapTicker`.
+Follow the [CleanupJob → CleanupSummaryJob example](/docs/guides/requests-results#publish-from-an-itickerfunction-class) for the result DTO, both handlers, generated JSON metadata, registration, and chain scheduling. Attribute-based `ResultType` is a different registration path; do not add `[TickerFunction]` to a method already registered through `MapTicker`.
 
 ## Register a recurring function
 
@@ -130,10 +130,10 @@ builder.Services.MapTicker<CleanupJob>()
 ```
 
 The seeded schedule is created once during startup reconciliation and never duplicated by restarts
-or replicas. This shorthand uses the [scheduler time zone](/docs/5.x/guides/scheduler#time-zones),
+or replicas. This shorthand uses the [scheduler time zone](/docs/guides/scheduler#time-zones),
 not the browser's display zone. When a schedule needs its own zone, a schedule policy, a request
-payload, or chain steps, seed it with the [chain builder](/docs/5.x/guides/scheduling/cron-ticker#seed-with-the-chain-builder).
-See [seed cron tickers](/docs/5.x/guides/scheduling/cron-ticker#seed-cron-tickers) for retries,
+payload, or chain steps, seed it with the [chain builder](/docs/guides/scheduling/cron-ticker#seed-with-the-chain-builder).
+See [seed cron tickers](/docs/guides/scheduling/cron-ticker#seed-cron-tickers) for retries,
 keys, validation, and how removed schedules are retired.
 
 `[TickerFunction]` and `WithCron(...)` no longer accept a cron expression; passing one is a compile
@@ -167,7 +167,7 @@ builder.Services.MapTickerGroup("Maintenance", group =>
 });
 ```
 
-This alternative registers the stable name `Maintenance.Cleanup`. Group defaults apply to each function separately; they do not create one shared concurrency limit for the group. `WithPriority` sets a default priority, and `WithLifetime(ServiceLifetime...)` sets the DI lifetime for classes registered in the group. A group is a naming convention, while an [application namespace](/docs/5.x/guides/configuration) separates runtime data in the store.
+This alternative registers the stable name `Maintenance.Cleanup`. Group defaults apply to each function separately; they do not create one shared concurrency limit for the group. `WithPriority` sets a default priority, and `WithLifetime(ServiceLifetime...)` sets the DI lifetime for classes registered in the group. A group is a naming convention, while an [application namespace](/docs/guides/configuration) separates runtime data in the store.
 
 ## Register a delegate
 
@@ -200,10 +200,10 @@ The `IServiceProvider` overload is available for typed delegates as well.
 
 - Use a unique, stable function name. Do not register the same function through both attributes and `MapTicker`.
 - Keep registrations consistent across worker replicas of one namespace. A producer also needs the function/request contracts used to validate its scheduling calls.
-- Normal managed .NET applications resolve typed request metadata automatically. Native AOT applications must register every request and declared result type through `WithJsonContext`; follow the [Native AOT guide](/docs/5.x/guides/native-aot).
+- Normal managed .NET applications resolve typed request metadata automatically. Native AOT applications must register every request and declared result type through `WithJsonContext`; follow the [Native AOT guide](/docs/guides/native-aot).
 - Confirm the resulting registry in **About → Functions**. A registered function is not proof that a cron definition is enabled or that a job has been created.
-- For attributes and typed payloads, continue with [defining jobs](/docs/5.x/guides/defining-jobs) and [requests and results](/docs/5.x/guides/requests-results).
+- For attributes and typed payloads, continue with [defining jobs](/docs/guides/defining-jobs) and [requests and results](/docs/guides/requests-results).
 
 ## Next steps
 
-Create a [time ticker](/docs/5.x/guides/scheduling/time-ticker) for one-time work or a [cron ticker](/docs/5.x/guides/scheduling/cron-ticker) for a recurring schedule. Registration alone does not create a time ticker; `WithCron` and cron-bearing attributes opt into a code-defined recurring schedule.
+Create a [time ticker](/docs/guides/scheduling/time-ticker) for one-time work or a [cron ticker](/docs/guides/scheduling/cron-ticker) for a recurring schedule. Registration alone does not create a time ticker; `WithCron` and cron-bearing attributes opt into a code-defined recurring schedule.

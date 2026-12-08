@@ -23,15 +23,15 @@ export function HomeHeroSection() {
             workflows with parallel steps, pass results between them, and <a href="#workflows" className="underline decoration-teal-600/50 underline-offset-4 hover:text-fd-foreground">retry a failed step</a> from the dashboard.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
-            <Link href="/docs/5.x/getting-started/quick-start" className="inline-flex min-h-11 items-center justify-center rounded-lg bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-teal-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-700 sm:px-5 dark:bg-teal-400 dark:text-neutral-950 dark:hover:bg-teal-300 dark:focus-visible:outline-teal-400">
+            <Link href="/docs/getting-started/quick-start" className="inline-flex min-h-11 items-center justify-center rounded-lg bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-teal-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-700 sm:px-5 dark:bg-teal-400 dark:text-neutral-950 dark:hover:bg-teal-300 dark:focus-visible:outline-teal-400">
               Get started with .NET
             </Link>
-            <Link href="/docs/5.x/getting-started/from-other-schedulers" className="inline-flex min-h-11 items-center justify-center rounded-lg border border-fd-border bg-fd-background px-4 py-2.5 text-sm font-medium transition-colors hover:bg-fd-accent focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-700 sm:px-5 dark:focus-visible:outline-teal-400">
+            <Link href="/docs/getting-started/from-other-schedulers" className="inline-flex min-h-11 items-center justify-center rounded-lg border border-fd-border bg-fd-background px-4 py-2.5 text-sm font-medium transition-colors hover:bg-fd-accent focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-700 sm:px-5 dark:focus-visible:outline-teal-400">
               Migrate from Hangfire or Quartz.NET
             </Link>
           </div>
           <p className="mt-3 text-sm leading-5 text-fd-muted-foreground">
-            <Link href="/docs/5.x/getting-started/licensing" className="underline decoration-fd-muted-foreground/50 underline-offset-4 hover:text-fd-foreground">Free Community license eligibility</Link>
+            <Link href="/docs/getting-started/licensing" className="underline decoration-fd-muted-foreground/50 underline-offset-4 hover:text-fd-foreground">Free Community license eligibility</Link>
           </p>
           <nav aria-labelledby="worker-sdk-heading" className="mt-7 border-t border-fd-border pt-5">
             <h2 id="worker-sdk-heading" className="text-sm font-semibold text-fd-foreground">Worker SDKs</h2>
@@ -39,7 +39,7 @@ export function HomeHeroSection() {
             <ul className="mt-2 grid gap-1 min-[380px]:grid-cols-3">
               {workerSdks.map(({ name, id, logo, packageName }) => (
                 <li key={id}>
-                  <Link href={"/docs/5.x/guides/sdk-workers#" + id} className="group flex min-h-12 items-center justify-between gap-2 rounded-lg px-2 py-2 transition-colors hover:bg-fd-accent focus-visible:outline-2 focus-visible:outline-teal-700 min-[380px]:flex-col min-[380px]:items-start min-[380px]:gap-1.5 dark:focus-visible:outline-teal-400">
+                  <Link href={"/docs/guides/sdk-workers#" + id} className="group flex min-h-12 items-center justify-between gap-2 rounded-lg px-2 py-2 transition-colors hover:bg-fd-accent focus-visible:outline-2 focus-visible:outline-teal-700 min-[380px]:flex-col min-[380px]:items-start min-[380px]:gap-1.5 dark:focus-visible:outline-teal-400">
                     <span className="inline-flex items-center gap-2 text-base font-semibold group-hover:text-teal-700 dark:group-hover:text-teal-400">
                       <Image src={"/images/worker-sdks/" + logo + ".svg"} width={22} height={22} alt="" className="size-[22px] rounded-sm object-contain" />
                       {name}

@@ -24,7 +24,7 @@ if (!result.IsSucceeded)
     throw result.Exception;
 ```
 
-Repeated `Then` calls form one linear path. Use `ThenMany` for durable parallel branches and keep its returned group builder to add `ThenAfterAll`, `ThenAfterAnyFailed`, `ThenAfterAnyFailedOrCancelled`, or `ThenAfterAllCompleted` outcomes. The group waits for every branch subtree to settle before evaluating those outcomes. See [one-time job chains](/docs/5.x/guides/job-chaining#run-several-branches-and-join-them) for a complete grouped example; only the schedule portion differs.
+Repeated `Then` calls form one linear path. Use `ThenMany` for durable parallel branches and keep its returned group builder to add `ThenAfterAll`, `ThenAfterAnyFailed`, `ThenAfterAnyFailedOrCancelled`, or `ThenAfterAllCompleted` outcomes. The group waits for every branch subtree to settle before evaluating those outcomes. See [one-time job chains](/docs/guides/job-chaining#run-several-branches-and-join-them) for a complete grouped example; only the schedule portion differs.
 
 Schedule-level settings go on the builder before `StartWith`:
 
@@ -34,8 +34,8 @@ Schedule-level settings go on the builder before `StartWith`:
 | `WithDescription(text)` | Definition description |
 | `SkipIfAlreadyRunning(enabled = true)` | [Overlap policy](#overlap-and-retention) for new runs |
 | `Enabled(enabled = true)` | Whether future occurrences are scheduled; `Enabled(false)` creates the definition paused |
-| `WithDeleteBehavior(behavior)` | [Chain-deletion](/docs/5.x/guides/chain-deletion) policy for each published chain's root; defaults to `Restrict` |
-| `InTimeZone`, `UsingPolicy`, `WhenMissed`, `CatchUp` | [Time zone, calendar, and catch-up](/docs/5.x/guides/scheduling/cron-ticker#time-zones-calendars-and-catch-up) rules |
+| `WithDeleteBehavior(behavior)` | [Chain-deletion](/docs/guides/chain-deletion) policy for each published chain's root; defaults to `Restrict` |
+| `InTimeZone`, `UsingPolicy`, `WhenMissed`, `CatchUp` | [Time zone, calendar, and catch-up](/docs/guides/scheduling/cron-ticker#time-zones-calendars-and-catch-up) rules |
 
 The generic overloads resolve handlers registered with `MapTicker<T>()`. Request-bearing overloads validate and serialize each step's request against its registered contract before saving the template.
 
@@ -101,7 +101,7 @@ For recurring chains, this is a persisted policy shared by hosts using the same 
 
 Recurring chains default to `ChainDeleteBehavior.Restrict`, preserving unfinished descendants. Change it with `WithDeleteBehavior(...)` on the builder or `CronChainTemplate.DeleteBehavior` on a stored template. Terminal jobs follow configured retention. The occurrence receipt can outlive its chain; after cleanup its root ID remains a historical reference, and repeating publication still does not recreate the deleted chain. Deleting an occurrence does not delete its published chain.
 
-Templates require at least one child and support 500 jobs total (including the root) and 20 child levels. Nodes cannot be shared between branches or form a cycle. Each `CronChainNode` defaults to `OnSuccess`; set its request, retries, timeout, and stale policy independently where needed. These limits also fit the dashboard traversal limits. See [one-time chain shapes](/docs/5.x/guides/job-chaining#shape-storage-and-the-dashboard) for the other creation paths.
+Templates require at least one child and support 500 jobs total (including the root) and 20 child levels. Nodes cannot be shared between branches or form a cycle. Each `CronChainNode` defaults to `OnSuccess`; set its request, retries, timeout, and stale policy independently where needed. These limits also fit the dashboard traversal limits. See [one-time chain shapes](/docs/guides/job-chaining#shape-storage-and-the-dashboard) for the other creation paths.
 
 ## Storage upgrade
 

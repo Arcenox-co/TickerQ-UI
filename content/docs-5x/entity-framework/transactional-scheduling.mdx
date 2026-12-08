@@ -62,12 +62,12 @@ unsupported configuration; returning successfully does **not** mean the job is p
 Disposing the scope without saving discards both pending changes. `AddAsync` continues to
 persist independently and does not join your application context's transaction.
 
-A cron schedule can also include its `Chain` template. The complete template is validated before save, and each future occurrence creates its own chain. See [recurring chains](/docs/5.x/guides/recurring-chains).
+A cron schedule can also include its `Chain` template. The complete template is validated before save, and each future occurrence creates its own chain. See [recurring chains](/docs/guides/recurring-chains).
 
 ## Stage with a schedule policy
 
 Set `SchedulePolicyName` and the related fields on the entity before calling `StageAsync`. The
-[schedule policy](/docs/5.x/guides/schedule-policies/business-calendars) is applied during staging,
+[schedule policy](/docs/guides/schedule-policies/business-calendars) is applied during staging,
 not during save:
 
 - The named policy must already exist in the policy store when `StageAsync` runs; an unknown name

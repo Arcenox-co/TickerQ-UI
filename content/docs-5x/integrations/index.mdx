@@ -12,9 +12,9 @@ Optional job alerts for Slack, Teams Workflows, and custom JSON webhooks. Operat
 | Need | Configure | Guide |
 | --- | --- | --- |
 | Send a message when a job fails or times out | A connection and an alert rule | [Alert rules](#alert-rules-and-function-filters) |
-| Detect repeated failures, slow execution, or a missed daily deadline | A connection and a monitor | [Job monitoring](/docs/5.x/integrations/monitoring) |
-| Change the message content | Templates on the connection | [Message templates](/docs/5.x/integrations/templates) |
-| Understand retries, duplicates, or a missing message | Delivery activity and transport settings | [Delivery and troubleshooting](/docs/5.x/integrations/delivery) |
+| Detect repeated failures, slow execution, or a missed daily deadline | A connection and a monitor | [Job monitoring](/docs/integrations/monitoring) |
+| Change the message content | Templates on the connection | [Message templates](/docs/integrations/templates) |
+| Understand retries, duplicates, or a missing message | Delivery activity and transport settings | [Delivery and troubleshooting](/docs/integrations/delivery) |
 
 A **connection** stores where to send messages. An **alert rule** matches a scheduler event. A **monitor** evaluates executions over time and tracks an incident and optional recovery. Both can use the same connection; a monitor does not need an additional alert rule.
 
@@ -64,7 +64,7 @@ builder.Services.AddTickerQ(options =>
 
 `options.AddIntegrations()` also works with defaults. It uses the same builder registration pipeline as the other TickerQ packages, supports custom ticker entity types, and can appear before or after `AddDashboard` and `AddOperationalStore`.
 
-Configure the host's authentication and `SchedulerOperators` authorization policy as usual. Integration management is denied by default. The permission callback is additional to dashboard authentication, read-only restrictions, and the existing license write gate. Grant it only to operators allowed to configure outbound HTTP destinations. Use the [existing-users example](/docs/5.x/dashboard/existing-users) to define that policy and its roles, or map [permission scopes](/docs/5.x/dashboard/authorization#roles-or-permission-scopes). With dashboard Basic authentication, `context.Items["auth.username"]` is available on authenticated API requests; use host authentication when role-based controls must also apply to the runtime configuration script.
+Configure the host's authentication and `SchedulerOperators` authorization policy as usual. Integration management is denied by default. The permission callback is additional to dashboard authentication, read-only restrictions, and the existing license write gate. Grant it only to operators allowed to configure outbound HTTP destinations. Use the [existing-users example](/docs/dashboard/existing-users) to define that policy and its roles, or map [permission scopes](/docs/dashboard/authorization#roles-or-permission-scopes). With dashboard Basic authentication, `context.Items["auth.username"]` is available on authenticated API requests; use host authentication when role-based controls must also apply to the runtime configuration script.
 
 Protect the key-ring directory with service-account permissions, persist it across restarts, and share it across replicas. Use your deployment's supported Data Protection key-encryption mechanism for keys at rest. Losing the key ring makes existing destinations unreadable; back it up with the operational database. Do not use an ephemeral key provider in production.
 
@@ -119,7 +119,7 @@ Function filters are **case-sensitive**. An empty include list matches every fun
 
 For example, include `Invoices.*` and exclude `Invoices.Preview*` to alert on invoice functions except previews. Selecting `Invoices.Generate` matches only that exact function. A rule can contain up to 100 include patterns and 100 exclude patterns, each at most 256 characters. Monitors use one exact function name and do not accept patterns.
 
-Both the rule and its connection must be enabled. Settings are read when an event is dispatched, so pausing or editing a connection affects queued events that have not yet been sent. See [cooldowns and delivery guarantees](/docs/5.x/integrations/delivery#cooldowns-and-duplicates) before using overlapping rules.
+Both the rule and its connection must be enabled. Settings are read when an event is dispatched, so pausing or editing a connection affects queued events that have not yet been sent. See [cooldowns and delivery guarantees](/docs/integrations/delivery#cooldowns-and-duplicates) before using overlapping rules.
 
 ### Connection credentials
 

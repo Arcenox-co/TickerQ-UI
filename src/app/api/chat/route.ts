@@ -2,7 +2,7 @@ import { openai } from '@ai-sdk/openai';
 import { convertToModelMessages, stepCountIs, streamText, tool } from 'ai';
 import { z } from 'zod';
 import { documentationSources, getLLMText } from '@/lib/source';
-import { docsVersions, isDocsVersion, type DocsVersion } from '@/lib/docs-versions';
+import { currentDocsVersion, docsVersions, isDocsVersion, type DocsVersion } from '@/lib/docs-versions';
 import { Document, type DocumentData } from 'flexsearch';
 
 interface CustomDocument extends DocumentData {
@@ -158,7 +158,7 @@ const systemPrompt = [
 
 export async function POST(req: Request) {
   const reqJson = await req.json();
-  const version = reqJson.version ?? 'legacy';
+  const version = reqJson.version ?? currentDocsVersion;
   if (!isDocsVersion(version)) {
     return Response.json({ error: 'Unknown documentation version.' }, { status: 400 });
   }

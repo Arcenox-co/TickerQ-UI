@@ -11,7 +11,7 @@ The dashboard can inspect and operate your scheduler. Configure authentication b
 
 | Mode | Configuration | Behavior |
 | --- | --- | --- |
-| Host authentication | `WithHostAuthentication(policy, loginRedirectPath, logoutPath)` | Reuses your application's authenticated user and authorization policy; see [signed-in user and sign-out](/docs/5.x/dashboard/existing-users#signed-in-user-and-sign-out) |
+| Host authentication | `WithHostAuthentication(policy, loginRedirectPath, logoutPath)` | Reuses your application's authenticated user and authorization policy; see [signed-in user and sign-out](/docs/dashboard/existing-users#signed-in-user-and-sign-out) |
 | HTTP Basic | `WithBasicAuth(username, password)` | Validates Basic credentials; an async validator overload is also available |
 | API key | `WithApiKey(key)` or `WithApiKey(key, headerName)` | Validates a static key from Bearer authorization or your named header |
 | Dashboard JWT or cookie login | `WithAuthentication(auth => ...)` | Issues signed sessions using explicitly configured users and signing keys |
@@ -33,7 +33,7 @@ The `auth` builder exposes one method per scheme:
 | `AddCustom(Func<string, bool>)` or `AddCustom(Func<HttpContext, Task<bool>>)` | Validator for the raw `Authorization` value, or an async request validator |
 | `AddJwtBearer(...)` / `AddCookieLogin(...)` | [Dashboard-issued sessions](#built-in-jwt-sessions) |
 
-The optional `BasicAuthOptions` callback sets `ChallengeBrowserPrompt` and `Realm`. `ChallengeBrowserPrompt` defaults to false, so a failed request returns a plain 401 for the SPA login page. When true, the 401 also carries `WWW-Authenticate: Basic realm="…"` for non-browser clients and direct browser navigations to dashboard API routes, so a browser can show its native prompt; the SPA's own fetch requests still receive a plain 401. `Realm` defaults to `TickerQ Dashboard` and is also part of a Basic user's [assistant history identity](/docs/5.x/dashboard/ai-assistant#conversation-and-proposal-history).
+The optional `BasicAuthOptions` callback sets `ChallengeBrowserPrompt` and `Realm`. `ChallengeBrowserPrompt` defaults to false, so a failed request returns a plain 401 for the SPA login page. When true, the 401 also carries `WWW-Authenticate: Basic realm="…"` for non-browser clients and direct browser navigations to dashboard API routes, so a browser can show its native prompt; the SPA's own fetch requests still receive a plain 401. `Realm` defaults to `TickerQ Dashboard` and is also part of a Basic user's [assistant history identity](/docs/dashboard/ai-assistant#conversation-and-proposal-history).
 
 ```csharp
 dashboard.WithAuthentication(auth => auth
@@ -49,8 +49,8 @@ dashboard.WithAuthentication(auth => auth
 
 For database-backed application users, use **host authentication**. It reuses your sign-in flow and authenticated principal, including roles and claims. It does not require copying users into dashboard configuration.
 
-- [Use existing users](/docs/5.x/dashboard/existing-users): connect ASP.NET Core Identity or your own user store, configure the host pipeline, and support browser sessions and live updates.
-- [Roles and permissions](/docs/5.x/dashboard/authorization): grant viewer, operator, and integration-administrator access using roles, permission claims, or OAuth scopes.
+- [Use existing users](/docs/dashboard/existing-users): connect ASP.NET Core Identity or your own user store, configure the host pipeline, and support browser sessions and live updates.
+- [Roles and permissions](/docs/dashboard/authorization): grant viewer, operator, and integration-administrator access using roles, permission claims, or OAuth scopes.
 
 `SetReadOnly(true)` makes the dashboard read-only for everyone. The predicate overload supports per-user restrictions with server-side enforcement. `AllowIntegrationManagement` is a separate permission and defaults to denied. Neither bypasses license restrictions.
 
@@ -140,7 +140,7 @@ Configure the proxy to:
 - retain session affinity when multiple application replicas use a Redis backplane; and
 - allow the exact browser origin when the dashboard and API use different origins.
 
-Multi-replica message delivery also needs a SignalR backplane. See [dashboard SignalR configuration](/docs/5.x/dashboard#signalr-in-multi-replica-deployments). Microsoft documents the platform requirements in its [SignalR hosting and scaling guidance](https://learn.microsoft.com/en-us/aspnet/core/signalr/scale?view=aspnetcore-10.0).
+Multi-replica message delivery also needs a SignalR backplane. See [dashboard SignalR configuration](/docs/dashboard#signalr-in-multi-replica-deployments). Microsoft documents the platform requirements in its [SignalR hosting and scaling guidance](https://learn.microsoft.com/en-us/aspnet/core/signalr/scale?view=aspnetcore-10.0).
 
 ## Dashboard middleware hooks
 
@@ -180,4 +180,4 @@ dashboard.AllowAnonymousDashboard();
 
 This exposes dashboard data and permitted operations to anyone who can reach it. Use it only for an isolated local demo or when an independently configured access layer protects the endpoint. Read-only mode limits mutations but does not make job data public-safe.
 
-Before production, verify the unauthenticated path, a read-only user, and an operator through the real proxy. Ensure live updates work, keep Data Protection keys persistent/shared when using integrations, and confirm application logs do not expose credentials. Dashboard settings are described in the [setup guide](/docs/5.x/dashboard).
+Before production, verify the unauthenticated path, a read-only user, and an operator through the real proxy. Ensure live updates work, keep Data Protection keys persistent/shared when using integrations, and confirm application logs do not expose credentials. Dashboard settings are described in the [setup guide](/docs/dashboard).

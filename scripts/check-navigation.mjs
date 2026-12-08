@@ -25,7 +25,7 @@ export function verifyCommercialNavigation() {
   });
   // Use the real page-tree builder: metadata-only groups can reference pages
   // elsewhere without moving their files or changing existing URLs.
-  const source = loader({ baseUrl: '/docs/5.x', source: { files } });
+  const source = loader({ baseUrl: '/docs', source: { files } });
   const tree = source.getPageTree();
   const urls = [];
   const visit = nodes => {
@@ -43,9 +43,9 @@ export function verifyCommercialNavigation() {
   assert.deepEqual([...urls].sort(), expected, 'Every commercial page must appear exactly once in the primary navigation');
   const entryPages = tree.children.filter(node => node.type === 'page').slice(0, 3);
   assert.deepEqual(entryPages.map(node => ({ name: node.name, url: node.url })), [
-    { name: 'Guide', url: '/docs/5.x' },
-    { name: 'What is TickerQ?', url: '/docs/5.x/what-is-tickerq' },
-    { name: 'Changelog', url: '/docs/5.x/changelog' },
+    { name: 'Guide', url: '/docs' },
+    { name: 'What is TickerQ?', url: '/docs/what-is-tickerq' },
+    { name: 'Changelog', url: '/docs/changelog' },
   ], 'Guide, product introduction, and Changelog must remain visible above the task groups');
   const groups = tree.children.filter(node => node.type === 'folder').map(node => node.name);
   assert.deepEqual(groups, [

@@ -2,7 +2,7 @@
   "title": "TickerQ (Core)",
   "root": true,
   "pages": [
-    "legacy",
+    "index",
     "what-is-tickerq",
     "getting-started",
     "guides"

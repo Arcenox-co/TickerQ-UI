@@ -201,7 +201,7 @@ export function DashboardPreview() {
       </div>
       <div className="order-3 mt-3 flex min-h-12 flex-wrap items-start justify-between gap-x-4 gap-y-2 text-xs leading-5">
         <p aria-live={rotationEnabled ? "off" : "polite"} className="max-w-[26rem] flex-1 basis-64 text-fd-muted-foreground">{view.caption}</p>
-        <Link href="/docs/5.x/dashboard/tour" className="inline-flex shrink-0 items-center gap-1 font-medium text-teal-700 hover:underline dark:text-teal-400">Dashboard tour <ArrowRight className="size-3.5" aria-hidden /></Link>
+        <Link href="/docs/dashboard/tour" className="inline-flex shrink-0 items-center gap-1 font-medium text-teal-700 hover:underline dark:text-teal-400">Dashboard tour <ArrowRight className="size-3.5" aria-hidden /></Link>
       </div>
       <dialog ref={dialog} aria-labelledby="dashboard-preview-title" aria-describedby="dashboard-preview-description" onClose={onClose} className="fixed m-auto max-h-[calc(100dvh-24px)] w-[calc(100vw-24px)] max-w-[1440px] overflow-hidden rounded-xl border border-white/15 bg-[#080c16] p-0 text-slate-100 shadow-2xl backdrop:bg-black/80">
         <div className="flex max-h-[calc(100dvh-26px)] flex-col">

@@ -3,7 +3,7 @@ title: "Operating SDK workers"
 description: "Scope worker credentials, route gRPC dispatch across Core replicas, and reconcile uncertain runs."
 ---
 
-Once an [SDK worker](/docs/5.x/guides/sdk-workers) is connected, Core can dispatch its functions and track the outcome. Before deploying several replicas, configure how workers authenticate, how Core instances find one another, and how operators recover a run whose reply was lost.
+Once an [SDK worker](/docs/guides/sdk-workers) is connected, Core can dispatch its functions and track the outcome. Before deploying several replicas, configure how workers authenticate, how Core instances find one another, and how operators recover a run whose reply was lost.
 
 ## Give each worker a credential
 
@@ -32,7 +32,7 @@ To rotate a key, distribute the new secret to the worker and call `SetWorkerKey`
 
 ## Schedule from an SDK
 
-Node.js, .NET, and Python can submit time and cron mutations on their existing authenticated stream. For example, this Python helper can run inside a connected worker with `Schedule` permission. It submits one job to the Python function in the [worker guide](/docs/5.x/guides/sdk-workers#register-a-python-function).
+Node.js, .NET, and Python can submit time and cron mutations on their existing authenticated stream. For example, this Python helper can run inside a connected worker with `Schedule` permission. It submits one job to the Python function in the [worker guide](/docs/guides/sdk-workers#register-a-python-function).
 
 ```python
 from datetime import datetime, timezone
@@ -63,11 +63,11 @@ If the producer runs alongside `worker.run()`, await `worker.wait_connected()` f
 2. Give each Core a stable direct HTTP/2 address. In Core A's `AddSdkWorkers` callback, call `workers.AddPeer("https://core-b.internal:5341")`. On Core B, add Core A's direct address. For additional replicas, configure the other peers on each Core.
 3. Give the workers a shared HTTPS gRPC endpoint in front of the replicas. Configure the proxy and upstream for HTTP/2 and use a server certificate trusted by the workers. Plain HTTP is supported for loopback development with an HTTP/2-only listener.
 
-A worker maintains one outbound connection. If Core B acquires a job whose worker is connected to Core A, B dispatches through A and receives the results and logs. If A goes away, the worker can reconnect through the shared endpoint. Use the direct per-replica addresses for `AddPeer` so the target of a relay call is predictable. See [Cluster nodes](/docs/5.x/dashboard/clustering) to inspect the deployment.
+A worker maintains one outbound connection. If Core B acquires a job whose worker is connected to Core A, B dispatches through A and receives the results and logs. If A goes away, the worker can reconnect through the shared endpoint. Use the direct per-replica addresses for `AddPeer` so the target of a relay call is predictable. See [Cluster nodes](/docs/dashboard/clustering) to inspect the deployment.
 
 ## Inspect, rerun, or reconcile a job
 
-Open a time job or cron occurrence and expand **Worker run history**. Each dispatch records its input, retries, configured delays, and outcome. Enable [persistent execution logs](/docs/5.x/guides/execution-logs) to keep worker log messages alongside scheduler events. Worker log delivery is best effort during a disconnect.
+Open a time job or cron occurrence and expand **Worker run history**. Each dispatch records its input, retries, configured delays, and outcome. Enable [persistent execution logs](/docs/guides/execution-logs) to keep worker log messages alongside scheduler events. Worker log delivery is best effort during a disconnect.
 
 | Dashboard action or event | Effect |
 | --- | --- |
@@ -79,4 +79,4 @@ Open a time job or cron occurrence and expand **Worker run history**. Each dispa
 
 For **Outcome unknown**, look up the external operation by run ID. In **Mark reconciled**, record what you found. The dashboard records your note and identity. Rerun only if the operation still needs to happen.
 
-For EF Core, include `TickerQWorkerRuns` and the occurrence request override in your [application migration](/docs/5.x/guides/storage-upgrade#add-sdk-worker-and-script-storage) before rolling out the updated Core. History starts with runs dispatched by that Core. Stored input snapshots can contain application data. Apply your normal access controls and retention policy to the journal.
+For EF Core, include `TickerQWorkerRuns` and the occurrence request override in your [application migration](/docs/guides/storage-upgrade#add-sdk-worker-and-script-storage) before rolling out the updated Core. History starts with runs dispatched by that Core. Stored input snapshots can contain application data. Apply your normal access controls and retention policy to the journal.

@@ -47,7 +47,7 @@ TickerQ — UseTickerQ() was not called. Call app.UseTickerQ() before app.Run() 
 TickerQ — No ticker functions registered. Register an ITickerFunction with MapTicker<T>() or decorate a method with [TickerFunction].
 ```
 
-`app.UseTickerQ(TickerQStartMode.Manual)` deliberately keeps the scheduler stopped until you start it through `ITickerQHostScheduler`; **Diagnostics → Scheduler → State** then shows **Stopped**. See [starting the scheduler manually](/docs/5.x/guides/scheduler#start-the-scheduler-manually).
+`app.UseTickerQ(TickerQStartMode.Manual)` deliberately keeps the scheduler stopped until you start it through `ITickerQHostScheduler`; **Diagnostics → Scheduler → State** then shows **Stopped**. See [starting the scheduler manually](/docs/guides/scheduler#start-the-scheduler-manually).
 
 A process that creates jobs must also know the function. Creating a cron job for an unregistered name fails with `Cannot find TickerFunction with name <function>`; a single time job fails with a message containing `No request contract is registered for function '<function>'.` A worker that acquires a job without the function records this failure:
 
@@ -57,11 +57,11 @@ Ticker function '<function>' was not found in the registered functions. Register
 
 A five-part cron such as `* * * * *` is supported, including configuration references. Six-part expressions place seconds first. Verify the resolved configuration value and next run; an empty or invalid value should be investigated in startup diagnostics.
 
-Startup reconciliation runs under a deployment epoch. Restarting a changed binary with an already-activated epoch does not apply its new manifest. Advance the epoch for changed definitions or contracts using your [rollout plan](/docs/5.x/guides/storage-upgrade). See [changes were not applied](#code-or-seeder-changes-were-not-applied-after-a-deploy).
+Startup reconciliation runs under a deployment epoch. Restarting a changed binary with an already-activated epoch does not apply its new manifest. Advance the epoch for changed definitions or contracts using your [rollout plan](/docs/guides/storage-upgrade). See [changes were not applied](#code-or-seeder-changes-were-not-applied-after-a-deploy).
 
 ## Application namespace and identity
 
-`UseApplicationNamespace(...)` selects the runtime partition. Time tickers, cron definitions and occurrences, schedule policies, activation metadata, node heartbeats, and control commands are stored under it, and a process reads and writes only its own partition. Background on choosing names is in [application namespace and workers](/docs/5.x/guides/configuration).
+`UseApplicationNamespace(...)` selects the runtime partition. Time tickers, cron definitions and occurrences, schedule policies, activation metadata, node heartbeats, and control commands are stored under it, and a process reads and writes only its own partition. Background on choosing names is in [application namespace and workers](/docs/guides/configuration).
 
 The namespace is trimmed and Unicode-normalized, then compared exactly. It is **case-sensitive**: `Orders-Production` and `orders-production` are different partitions.
 
@@ -97,13 +97,13 @@ The manager call succeeds, but the job stays **Idle**, the worker logs nothing, 
 
 Compare **About → Host → Application namespace** on each process and configure the identical namespace on the producer and the worker. A namespaced producer in a different partition also reports `Schedule policy '<name>' does not exist.` because policies are partitioned too.
 
-Jobs already written to the wrong partition stay there; do not edit their partition key manually. Re-create them from a correctly configured process. Namespace-less legacy state can be moved once, as a whole, by [explicit legacy runtime partition adoption](/docs/5.x/guides/storage-upgrade#explicit-legacy-runtime-partition-adoption).
+Jobs already written to the wrong partition stay there; do not edit their partition key manually. Re-create them from a correctly configured process. Namespace-less legacy state can be moved once, as a whole, by [explicit legacy runtime partition adoption](/docs/guides/storage-upgrade#explicit-legacy-runtime-partition-adoption).
 
 ### Jobs, crons, or policies disappeared after changing the namespace
 
 Changing the namespace selects a new, empty partition. Nothing is deleted: existing time jobs, dynamic crons, occurrences, results, and schedule policies stay under the old namespace and are visible only to a process configured with it. Code-defined crons are seeded again under the new namespace by its first activation.
 
-Restore the previous value to bring the data back. TickerQ has no namespace rename operation. To retire an old namespace deliberately, let its work finish, or cancel it, from a process still configured with that namespace before switching. See [existing data](/docs/5.x/guides/configuration#existing-data).
+Restore the previous value to bring the data back. TickerQ has no namespace rename operation. To retire an old namespace deliberately, let its work finish, or cancel it, from a process still configured with that namespace before switching. See [existing data](/docs/guides/configuration#existing-data).
 
 ### Two applications sharing a namespace interfere
 
@@ -115,7 +115,7 @@ All schedulers in a namespace cooperate as replicas of one application:
 - Each scheduler reconciles code-defined crons against every seeded row owned by the namespace. Crons seeded by the other application are missing from its manifest, so it requests their retirement.
 - They share one activation epoch record. Their startup fingerprints differ, so each start of one application claims a new epoch and fences the other.
 
-Give every independently deployed application, and every environment sharing a store, its own namespace. Replicas of the same application share one namespace. [`UseApplicationNamespace("orders", builder.Environment)`](/docs/5.x/guides/configuration#separate-environments) separates environments in one line.
+Give every independently deployed application, and every environment sharing a store, its own namespace. Replicas of the same application share one namespace. [`UseApplicationNamespace("orders", builder.Environment)`](/docs/guides/configuration#separate-environments) separates environments in one line.
 
 ### Redis InstanceName did not separate two applications
 
@@ -136,11 +136,11 @@ No cluster-capable nodes reported yet
 | A custom provider does not implement `ITickerQClusterControlStore` | Nodes and cross-node cancellation are unavailable; ordinary scheduling still works |
 | The first heartbeat is still pending, or the store cannot be reached | Check the replica log for `TickerQ cluster-control polling failed; it will retry.` |
 
-Several replicas may share `NodeIdentifier`; each process still gets a unique execution owner. `AdvertisedDashboardUrl` is validated at registration and fails with `AdvertisedDashboardUrl must be an absolute HTTP or HTTPS URL without credentials.` when it is relative or contains credentials. See [nodes and cluster operations](/docs/5.x/dashboard/clustering).
+Several replicas may share `NodeIdentifier`; each process still gets a unique execution owner. `AdvertisedDashboardUrl` is validated at registration and fails with `AdvertisedDashboardUrl must be an absolute HTTP or HTTPS URL without credentials.` when it is relative or contains credentials. See [nodes and cluster operations](/docs/dashboard/clustering).
 
 ## Startup and reconciliation epoch
 
-Scheduler startup runs through checkpoints `01-bootstrap-complete` to `07-provider-startup-actions-complete`, then commits the epoch as `Activated` and opens the local gate. Until then the process does not acquire work. These checks run only when the license permits execution; fix a license problem first. The full order is in [startup and data repair](/docs/5.x/guides/storage-upgrade#startup-and-data-repair).
+Scheduler startup runs through checkpoints `01-bootstrap-complete` to `07-provider-startup-actions-complete`, then commits the epoch as `Activated` and opens the local gate. Until then the process does not acquire work. These checks run only when the license permits execution; fix a license problem first. The full order is in [startup and data repair](/docs/guides/storage-upgrade#startup-and-data-repair).
 
 ### A host starts but processes no jobs
 
@@ -155,13 +155,13 @@ version match an earlier deployment. This is expected for an old replica that re
 deploy, and it stops old and new code from processing jobs side by side. Replace the host with the
 current build. If you are rolling back on purpose, stop the newer hosts: once no node has reported the
 current epoch for 30 seconds, the older host takes over and reconciles its own seeds. See
-[reconciliation epoch](/docs/5.x/guides/configuration#reconciliation-epoch).
+[reconciliation epoch](/docs/guides/configuration#reconciliation-epoch).
 
-A custom persistence provider that cannot record startup fingerprints fails with `The persistence provider cannot record startup manifests, so TickerQ cannot manage the reconciliation epoch automatically.` Configure [`UseReconciliationEpoch(...)`](/docs/5.x/guides/configuration#manual-epochs) for that provider.
+A custom persistence provider that cannot record startup fingerprints fails with `The persistence provider cannot record startup manifests, so TickerQ cannot manage the reconciliation epoch automatically.` Configure [`UseReconciliationEpoch(...)`](/docs/guides/configuration#manual-epochs) for that provider.
 
 ### Startup fails because a newer epoch is already recorded
 
-This error only occurs with a [manual epoch](/docs/5.x/guides/configuration#manual-epochs).
+This error only occurs with a [manual epoch](/docs/guides/configuration#manual-epochs).
 
 ```text
 Reconciliation activation begin returned 'epoch=7, phase=Activated, checkpoint=07-provider-startup-actions-complete'; expected exact epoch=6, phase=Activating. Startup remains fail-closed.
@@ -169,7 +169,7 @@ Reconciliation activation begin returned 'epoch=7, phase=Activated, checkpoint=0
 
 The namespace already has a higher epoch than this binary is configured with. Typical causes: a rollback that kept the old epoch, a replica with stale configuration, or another application using the same namespace. TickerQ never lowers the recorded epoch.
 
-Start with an epoch at least as high as the recorded one. Use the same number to join the current deployment; that skips reconciliation. Use a higher number when this binary's code-defined crons, request contracts, or seeders differ, including for a binary rollback. Read the [rollback limitations](/docs/5.x/guides/storage-upgrade#rollback-limitations) first.
+Start with an epoch at least as high as the recorded one. Use the same number to join the current deployment; that skips reconciliation. Use a higher number when this binary's code-defined crons, request contracts, or seeders differ, including for a binary rollback. Read the [rollback limitations](/docs/guides/storage-upgrade#rollback-limitations) first.
 
 ### Code or seeder changes were not applied after a deploy
 
@@ -178,7 +178,7 @@ No error appears, but a seeded definition keeps its old value, a removed seeded 
 - **Only a callback changed.** `UseSchedulePolicySeeder` and `UseTickerSeeder` are code, so a change inside them does not change the startup fingerprint and does not trigger reconciliation. Move the definitions to `SeedSchedulePolicies`, `SeedCronTickers`, or `SeedTimeTickers`.
 - **A manual epoch is configured.** With `UseReconciliationEpoch(n)`, a restart with an already-activated epoch skips reconciliation. The log says `TickerQ startup inputs (functions, request contracts, or seeds) changed since reconciliation epoch n was activated`. Increase the epoch, or remove the call.
 - **The time ticker already existed.** `SeedTimeTickers` never changes a stored ticker. Use a new key to run the work again.
-- **The cron is in its retirement grace.** A removed seeded cron stays enabled until the [retirement grace](/docs/5.x/guides/storage-upgrade#retirement-grace) ends. TickerQ then retires it within about five minutes, without a deploy.
+- **The cron is in its retirement grace.** A removed seeded cron stays enabled until the [retirement grace](/docs/guides/storage-upgrade#retirement-grace) ends. TickerQ then retires it within about five minutes, without a deploy.
 
 Seeders never run on a process that calls `DisableBackgroundServices()`.
 
@@ -197,7 +197,7 @@ Startup stops with one of these messages from `SeedCronTickers`:
 
 `SeedTimeTickers` uses the same messages, starting with `Seeded time ticker '<key>'`. A blocked run time also fails there when the policy uses `BlockedOccurrenceBehavior.Reject`; choose `MoveForward` or `Skip`, or change the run time.
 
-A compile error that mentions `SeedCronTickers` means a cron expression is still passed to `[TickerFunction]` or `WithCron(...)`. Move it to `SeedCronTickers`; see [moving from attribute schedules](/docs/5.x/guides/scheduling/cron-ticker#moving-from-attribute-schedules).
+A compile error that mentions `SeedCronTickers` means a cron expression is still passed to `[TickerFunction]` or `WithCron(...)`. Move it to `SeedCronTickers`; see [moving from attribute schedules](/docs/guides/scheduling/cron-ticker#moving-from-attribute-schedules).
 
 ### Older replicas stop processing during a rolling deploy
 
@@ -261,7 +261,7 @@ There are duplicate legacy rows for the function, or this manifest defines the f
 Legacy Cron function '<function>' is already mapped to application namespace '<a>' and cannot also be mapped to '<b>'.
 ```
 
-The same function was mapped to two owners during configuration. Keep one mapping and deploy the same mapping set to every application. See [explicit legacy ownership migration](/docs/5.x/guides/storage-upgrade#explicit-legacy-ownership-migration).
+The same function was mapped to two owners during configuration. Keep one mapping and deploy the same mapping set to every application. See [explicit legacy ownership migration](/docs/guides/storage-upgrade#explicit-legacy-ownership-migration).
 
 ### Legacy runtime partition adoption errors
 
@@ -276,7 +276,7 @@ The same function was mapped to two owners during configuration. Keep one mappin
 
 The adoption call fixes both the namespace and the epoch. After a deployment has completed adoption, remove the call before your next epoch increase. Otherwise the next deployment fails with the different-owner-or-epoch error, or with the exact-match error when only `UseReconciliationEpoch` was raised.
 
-After adoption, writers still targeting the legacy-global partition are fenced. EF `StageAsync` fails with `The legacy TickerQ partition has been adopted; staging is not allowed.`, and queue-only `AddAsync` calls are denied. Give those producers the target namespace. See [explicit legacy runtime partition adoption](/docs/5.x/guides/storage-upgrade#explicit-legacy-runtime-partition-adoption).
+After adoption, writers still targeting the legacy-global partition are fenced. EF `StageAsync` fails with `The legacy TickerQ partition has been adopted; staging is not allowed.`, and queue-only `AddAsync` calls are denied. Give those producers the target namespace. See [explicit legacy runtime partition adoption](/docs/guides/storage-upgrade#explicit-legacy-runtime-partition-adoption).
 
 ## A cron run is missing or skipped
 
@@ -284,20 +284,20 @@ Inspect the occurrence's skip reason and the definition's enabled state:
 
 | Skip reason | Meaning |
 | --- | --- |
-| `Another execution of this cron job is already running on this scheduler host.` | [`SkipIfAlreadyRunning`](/docs/5.x/guides/cron-overlap) skipped an overlapping run |
-| `A previous chain for this cron schedule still has unfinished jobs.` | A [recurring chain](/docs/5.x/guides/recurring-chains) overlap was skipped |
+| `Another execution of this cron job is already running on this scheduler host.` | [`SkipIfAlreadyRunning`](/docs/guides/cron-overlap) skipped an overlapping run |
+| `A previous chain for this cron schedule still has unfinished jobs.` | A [recurring chain](/docs/guides/recurring-chains) overlap was skipped |
 | `Missed execution window: scheduled for …, maximum lateness …, evaluated at ….` | The occurrence started later than its `WhenMissed(SkipAfter(...))` window |
 | `Quarantined because its Cron definition revision is stale.` | The definition changed or was retired while this occurrence was pending |
 
 Slots blocked by a schedule policy are never created, so they do not appear as skipped occurrences. Use the policy **Preview** in the dashboard to see which candidates are blocked.
 
-TickerQ has no startup-wide stale-occurrence option any more. Late work is decided per schedule: `WhenMissed(MissedExecutionPolicy.SkipAfter(...))` skips an occurrence that would start too late. See [late starts and catch-up](/docs/5.x/guides/schedule-policies/late-starts).
+TickerQ has no startup-wide stale-occurrence option any more. Late work is decided per schedule: `WhenMissed(MissedExecutionPolicy.SkipAfter(...))` skips an occurrence that would start too late. See [late starts and catch-up](/docs/guides/schedule-policies/late-starts).
 
 Recovery can execute persisted overdue occurrences, but TickerQ does not manufacture an occurrence for every cron slot missed while all hosts were offline. `CatchUp(CronCatchUpMode.RunLatest)` creates at most one occurrence, for the latest missed slot inside the `SkipAfter` window. Use a business-level reconciliation job if every business period must be accounted for.
 
 ## Schedule policies
 
-Policies are stored per application namespace and evaluated by the process that creates or updates the schedule. Background is in [business calendars](/docs/5.x/guides/schedule-policies/business-calendars).
+Policies are stored per application namespace and evaluated by the process that creates or updates the schedule. Background is in [business calendars](/docs/guides/schedule-policies/business-calendars).
 
 ### A schedule references a missing policy
 
@@ -345,7 +345,7 @@ When a schedule is evaluated, every instant the policy's other rules allow is bl
 Date provider '<name>' is not registered.
 ```
 
-Date providers are registered per process with `AddScheduleDateProvider<T>()`. Register the same provider name and behavior on every scheduler replica **and** on every producer that creates schedules with that policy; producers evaluate the policy too. See [register date providers](/docs/5.x/guides/schedule-policies/business-calendars#register-date-providers).
+Date providers are registered per process with `AddScheduleDateProvider<T>()`. Register the same provider name and behavior on every scheduler replica **and** on every producer that creates schedules with that policy; producers evaluate the policy too. See [register date providers](/docs/guides/schedule-policies/business-calendars#register-date-providers).
 
 ### A policy cannot be saved or deleted
 
@@ -386,7 +386,7 @@ A custom provider does not implement `ISchedulePolicyStore`. Schedules without a
 Missed execution window: scheduled for 2026-10-24T08:00:00.0000000Z, maximum lateness 00:02:00, evaluated at 2026-10-24T08:05:12.0000000Z.
 ```
 
-The job has `WhenMissed(SkipAfter(...))` and reached a worker after its window. This is checked just before user code starts, so busy workers, a full queue, per-function limits, or downtime can cause it. Increase the window, add capacity, or use the default `RunOnce()` when late work is still useful. **Run now**, re-run, and chain retry are not skipped for lateness. See [skip work that is too late](/docs/5.x/guides/schedule-policies/late-starts#skip-work-that-is-too-late).
+The job has `WhenMissed(SkipAfter(...))` and reached a worker after its window. This is checked just before user code starts, so busy workers, a full queue, per-function limits, or downtime can cause it. Increase the window, add capacity, or use the default `RunOnce()` when late work is still useful. **Run now**, re-run, and chain retry are not skipped for lateness. See [skip work that is too late](/docs/guides/schedule-policies/late-starts#skip-work-that-is-too-late).
 
 ## A chain says Waiting after its root finished
 
@@ -400,13 +400,13 @@ A child with its own `ExecutionTime` is scheduled independently; leave that fiel
 
 `AffectedRows = 1` means the local signal was sent or the command was recorded. It does not mean the function has stopped. The result is `0` when the execution is not queued or in progress, or when the provider has no cluster control.
 
-The owning process polls about once a second. A command has no effect when that process has stopped or cannot reach the store before the command expires, or when the attempt has already finished or been retried. A handler must observe its cancellation token and pass it to asynchronous dependencies. Timeouts also request cooperative cancellation; the runtime cannot forcibly terminate arbitrary .NET code. See [cross-node cancellation](/docs/5.x/dashboard/clustering#cross-node-cancellation).
+The owning process polls about once a second. A command has no effect when that process has stopped or cannot reach the store before the command expires, or when the attempt has already finished or been retried. A handler must observe its cancellation token and pass it to asynchronous dependencies. Timeouts also request cooperative cancellation; the runtime cannot forcibly terminate arbitrary .NET code. See [cross-node cancellation](/docs/dashboard/clustering#cross-node-cancellation).
 
 ## Logs are missing or disappear after restart
 
 Use `ILogger` within the execution scope; `Console.WriteLine` is not captured. Check host logging filters, `MinimumLevel`, capture limits, and truncation notices. Memory-only tails disappear on restart. Persistence requires a supported operational store, its schema, and `PersistToDatabase = true`.
 
-Diagnostics separates read availability from background-write failures. A successful read does not prove recent lines were stored. Database outages, full buffers, retention, and hard shutdown can lose lines. See [execution logs](/docs/5.x/guides/execution-logs).
+Diagnostics separates read availability from background-write failures. A successful read does not prove recent lines were stored. Database outages, full buffers, retention, and hard shutdown can lose lines. See [execution logs](/docs/guides/execution-logs).
 
 ## An integration did not send an alert
 
@@ -416,11 +416,11 @@ Diagnostics separates read availability from background-write failures. A succes
 4. Confirm replicas share their Data Protection application name and key ring. A key-ring mismatch prevents reading saved settings.
 5. Investigate endpoint rejection or host allow-list restrictions without logging webhook URLs or authorization headers.
 
-Sending a test checks the saved destination's delivery path. It does not prove a particular rule or monitor will match. See [monitoring](/docs/5.x/integrations/monitoring) and [delivery behavior](/docs/5.x/integrations/delivery).
+Sending a test checks the saved destination's delivery path. It does not prove a particular rule or monitor will match. See [monitoring](/docs/integrations/monitoring) and [delivery behavior](/docs/integrations/delivery).
 
 ## A migration or activation fails
 
-Apply the application's generated migration before scheduler startup. Inspect the reported epoch, unsupported schema version, ambiguous legacy owner, or malformed chain instead of clearing metadata or deleting history to bypass the error. MongoDB scheduler activation requires replica-set transactions; Redis Cluster scheduler mode is unsupported. Provider-specific messages are under [storage providers](#storage-providers), and the [storage upgrade reference](/docs/5.x/guides/storage-upgrade) describes safe remediation and adoption boundaries.
+Apply the application's generated migration before scheduler startup. Inspect the reported epoch, unsupported schema version, ambiguous legacy owner, or malformed chain instead of clearing metadata or deleting history to bypass the error. MongoDB scheduler activation requires replica-set transactions; Redis Cluster scheduler mode is unsupported. Provider-specific messages are under [storage providers](#storage-providers), and the [storage upgrade reference](/docs/guides/storage-upgrade) describes safe remediation and adoption boundaries.
 
 ## Storage providers
 
@@ -438,7 +438,7 @@ This `TickerQStoreSchemaException` wraps the specific problem; read its inner ex
 | A database error naming a missing table or column | The migration was never generated from the current model. |
 | `Required TickerQ index '<name>' is missing from '<table>'.` | The index was dropped or excluded from the migration. |
 | `Required TickerQ index '<name>' is not semantically valid: …` | An index with that name exists but has the wrong table, columns, uniqueness, or filter. |
-The check covers the `SchedulePolicies` table, its unique `UX_SchedulePolicies_Name` index, and the schedule-policy and missed-execution columns, so a missing schedule-policy migration fails here rather than on a later query. See [generate and inspect the migration](/docs/5.x/guides/storage-upgrade#generate-and-inspect-the-migration) and [schedule policy storage](/docs/5.x/guides/storage-upgrade#add-schedule-policy-storage).
+The check covers the `SchedulePolicies` table, its unique `UX_SchedulePolicies_Name` index, and the schedule-policy and missed-execution columns, so a missing schedule-policy migration fails here rather than on a later query. See [generate and inspect the migration](/docs/guides/storage-upgrade#generate-and-inspect-the-migration) and [schedule policy storage](/docs/guides/storage-upgrade#add-schedule-policy-storage).
 
 ### EF Core: the database provider is not supported
 
@@ -446,7 +446,7 @@ The check covers the `SchedulePolicies` table, its unique `UX_SchedulePolicies_N
 TickerQ cannot verify required relational indexes for provider '<provider>'. Schema/data versions will not be certified. Supported EF Core providers are SQLite, SQL Server, PostgreSQL (Npgsql), MySQL (Pomelo or MySql.EntityFrameworkCore), and Oracle (Oracle.EntityFrameworkCore).
 ```
 
-Scheduler startup verifies indexes by reading the database catalog, which it can do only for these providers. MariaDB, CockroachDB, and YugabyteDB use the MySQL and PostgreSQL providers. This `TickerQStoreSchemaException` is reported directly; generating a migration does not fix it. Use a [supported database](/docs/5.x/entity-framework#supported-databases) for scheduler hosts.
+Scheduler startup verifies indexes by reading the database catalog, which it can do only for these providers. MariaDB, CockroachDB, and YugabyteDB use the MySQL and PostgreSQL providers. This `TickerQStoreSchemaException` is reported directly; generating a migration does not fix it. Use a [supported database](/docs/entity-framework#supported-databases) for scheduler hosts.
 
 ### EF Core: tables land in the wrong place on MySQL, MariaDB, or Oracle
 
@@ -456,7 +456,7 @@ TickerQ's default schema is `ticker`. On MySQL and MariaDB a schema is a databas
 ORA-01435: user does not exist
 ```
 
-Call `SetSchema(...)` with your database name on MySQL or MariaDB, or with the owning Oracle user in uppercase. With Pomelo or Microting, table creation instead fails with `MySQL does not support the EF Core concept of schemas`; configure `SchemaBehavior(MySqlSchemaBehavior.Ignore)` on `UseMySql`. See [supported databases](/docs/5.x/entity-framework#supported-databases).
+Call `SetSchema(...)` with your database name on MySQL or MariaDB, or with the owning Oracle user in uppercase. With Pomelo or Microting, table creation instead fails with `MySQL does not support the EF Core concept of schemas`; configure `SchemaBehavior(MySqlSchemaBehavior.Ignore)` on `UseMySql`. See [supported databases](/docs/entity-framework#supported-databases).
 
 ### EF Core: CockroachDB schema creation or migration fails
 
@@ -488,7 +488,7 @@ A namespace-less producer called `StageAsync` inside a weaker transaction. Confi
 Durable Mongo reconciliation activation requires replica-set transactions; standalone MongoDB cannot atomically publish cross-collection reconciliation. Activation was not claimed and the scheduler gate must remain closed.
 ```
 
-Scheduler hosts need a replica set or mongos. A single-node replica set is enough for development. See the [MongoDB upgrade requirements](/docs/5.x/guides/storage-upgrade#mongodb).
+Scheduler hosts need a replica set or mongos. A single-node replica set is enough for development. See the [MongoDB upgrade requirements](/docs/guides/storage-upgrade#mongodb).
 
 ### Redis: scheduler startup fails closed
 
@@ -502,7 +502,7 @@ Durable Redis reconciliation activation requires a positively identified connect
 
 TickerQ inspects every endpoint the connection knows about. Each must be connected and report itself as a standalone server. Redis Cluster, Sentinel endpoints, proxies, or a listed endpoint that is down all fail. The same check runs before acquisition, so an endpoint that disconnects later also stops acquisition until it reconnects.
 
-Point scheduler hosts directly at standalone primary and replica endpoints, and list only reachable ones. Redis Cluster is limited to namespaced queue-only producers. On Cluster, removing a cron that still has occurrences fails with `Queue-only Redis Cluster cannot safely remove Cron definition '<id>' while occurrences reference it; …`. See [Redis deployment boundaries](/docs/5.x/redis#deployment-boundaries) and the [Redis upgrade reference](/docs/5.x/guides/storage-upgrade#redis).
+Point scheduler hosts directly at standalone primary and replica endpoints, and list only reachable ones. Redis Cluster is limited to namespaced queue-only producers. On Cluster, removing a cron that still has occurrences fails with `Queue-only Redis Cluster cannot safely remove Cron definition '<id>' while occurrences reference it; …`. See [Redis deployment boundaries](/docs/redis#deployment-boundaries) and the [Redis upgrade reference](/docs/guides/storage-upgrade#redis).
 
 ## Login succeeds but dashboard access or controls are wrong
 
@@ -510,7 +510,7 @@ Check that host authentication is registered before `AddTickerQ` and its middlew
 
 If API calls authenticate but the browser has the wrong controls, verify that normal navigation and the runtime configuration script also receive the host session. Basic/custom API authentication does not automatically populate a role-bearing `HttpContext.User`. Check role-claim mapping, refresh the session after database role changes, and reload the page to refresh its privately cached configuration.
 
-Without integration management permission, or in read-only mode, **Integrations** shows a status-only view with the note "Viewing status. Changes require integration management permission." Writes rejected by read-only mode return HTTP 403 with `Dashboard is running in read-only mode.`. HTTP 403 on writes can also come from the license gate, which returns the license message. See [existing users](/docs/5.x/dashboard/existing-users) and [roles and permissions](/docs/5.x/dashboard/authorization).
+Without integration management permission, or in read-only mode, **Integrations** shows a status-only view with the note "Viewing status. Changes require integration management permission." Writes rejected by read-only mode return HTTP 403 with `Dashboard is running in read-only mode.`. HTTP 403 on writes can also come from the license gate, which returns the license message. See [existing users](/docs/dashboard/existing-users) and [roles and permissions](/docs/dashboard/authorization).
 
 ## Dashboard configuration errors
 
@@ -518,13 +518,13 @@ Dashboard options are validated while `AddTickerQ` registers services, so these 
 
 | Message | Fix |
 | --- | --- |
-| `TickerQ Dashboard authentication is not configured. Call AllowAnonymousDashboard() to explicitly acknowledge public exposure, or configure an authentication scheme.` | Configure an [authentication mode](/docs/5.x/dashboard/authentication#choose-an-authentication-mode) |
+| `TickerQ Dashboard authentication is not configured. Call AllowAnonymousDashboard() to explicitly acknowledge public exposure, or configure an authentication scheme.` | Configure an [authentication mode](/docs/dashboard/authentication#choose-an-authentication-mode) |
 | `SetBackendDomain does not grant cross-origin trust. Call AllowOrigins() with exact browser origins.` | Add `AllowOrigins("https://ui.example.com")` with the browser's origin, or supply `SetCorsPolicy(...)` |
 | `Backend domain must be an HTTP(S) origin without credentials, a path, query or fragment.` | Pass only scheme, host, and port to `SetBackendDomain` |
 | `'<origin>' is not a valid HTTP(S) origin.` | Pass origins to `AllowOrigins` without a path, query, or fragment |
 | `EnableForwardedHeaders requires at least one TrustForwardedProxy() or TrustForwardedNetwork().` | Trust your proxy's address or network |
 
-See [reverse proxies and cross-origin access](/docs/5.x/dashboard/authentication#reverse-proxies-and-cross-origin-access).
+See [reverse proxies and cross-origin access](/docs/dashboard/authentication#reverse-proxies-and-cross-origin-access).
 
 ### Only one of the configured sign-in methods works
 
@@ -548,7 +548,7 @@ The scheduler must be running and licensed before a time ticker can run immediat
 
 The cron, occurrence, and chain-step variants end with `before a cron can run immediately.`, `before a cron occurrence can be re-run.`, and `before a chain step can be retried.`
 
-These actions dispatch work on the host that serves the dashboard request. They fail when that host calls `DisableBackgroundServices()`, was started with `TickerQStartMode.Manual` and has not been started, or is not licensed for execution. Use the dashboard of a running, licensed scheduler host, or start the scheduler. See [separate producers and workers](/docs/5.x/guides/configuration#separate-producers-and-workers).
+These actions dispatch work on the host that serves the dashboard request. They fail when that host calls `DisableBackgroundServices()`, was started with `TickerQStartMode.Manual` and has not been started, or is not licensed for execution. Use the dashboard of a running, licensed scheduler host, or start the scheduler. See [separate producers and workers](/docs/guides/configuration#separate-producers-and-workers).
 
 ### Saving or deleting returns 405 on IIS
 
@@ -575,7 +575,7 @@ The REST API is the source of truth; SignalR tells active views which queries to
 4. With multiple dashboard replicas, configure a Redis backplane or Azure SignalR through `ConfigureSignalR(...)`. Redis-backed SignalR also needs session affinity.
 5. Check host warnings for an unavailable backplane. Live hints are best effort and are not buffered during a Redis outage.
 
-Active views perform a bounded consistency refresh approximately every 30 seconds, and reconnecting clients restore cron group subscriptions. That recovery explains a delayed update but does not replace a backplane when immediate cross-replica visibility is required. See [dashboard SignalR configuration](/docs/5.x/dashboard#signalr-in-multi-replica-deployments).
+Active views perform a bounded consistency refresh approximately every 30 seconds, and reconnecting clients restore cron group subscriptions. That recovery explains a delayed update but does not replace a backplane when immediate cross-replica visibility is required. See [dashboard SignalR configuration](/docs/dashboard#signalr-in-multi-replica-deployments).
 
 ## Prepare a useful issue report
 
