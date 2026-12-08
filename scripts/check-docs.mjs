@@ -82,6 +82,14 @@ assert.equal((await request('/api/search?version=bad&query=cron')).status,400);
 assert.equal((await request('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({version:'bad'})})).status,400);
 assert.equal((await request('/docs/5.x/missing-page')).status,404);
 
+const home = await (await get('/')).text();
+for (const lang of ['dotnet', 'nodejs', 'python']) {
+ const path = `/docs/workers/${lang}`;
+ assert.ok(renderedPages.has(path), `${path}: SDK guide in sitemap`);
+ assert.ok(home.includes(`href="${path}"`), `${path}: direct link from homepage`);
+ const exported = await (await get(`${path}.mdx`)).text();
+ assert.ok(exported.includes('Run the job in the dashboard'), `${path}: worker walkthrough in Markdown export`);
+}
 // Validate source links against actual rendered anchors, not an approximated slugger.
 const contentRoot = new URL('../content/docs-5x/', import.meta.url);
 const contentFiles = await readdir(contentRoot, { recursive: true });

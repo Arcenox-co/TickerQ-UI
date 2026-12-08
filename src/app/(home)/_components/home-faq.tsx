@@ -10,7 +10,7 @@ const questions = [
   {
     question: 'When should I use the .NET SDK?',
     answer: 'Register a C# function in the scheduler to run it in that process. Use TickerQ.SDK when a separate .NET service should own and execute the function. It registers with the scheduler over an outbound gRPC connection.',
-    href: '/docs/guides/sdk-workers#register-a-net-function', link: '.NET worker setup',
+    href: '/docs/workers/dotnet', link: '.NET worker setup',
   },
   {
     question: 'Can one workflow use multiple languages?',
