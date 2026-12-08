@@ -1,6 +1,7 @@
 import { readdirSync } from 'node:fs';
 import { getSlugs } from 'fumadocs-core/source';
 import { createMDX } from 'fumadocs-mdx/next';
+import { historicalDocsRedirects } from './src/lib/historical-docs-redirects.mjs';
 
 const withMDX = createMDX();
 
@@ -14,6 +15,7 @@ function articlePaths(directory) {
 const config = {
   reactStrictMode: true,
   output: 'standalone',
+  skipTrailingSlashRedirect: true,
   compress: true,
   poweredByHeader: false,
   productionBrowserSourceMaps: false,
@@ -37,6 +39,9 @@ const config = {
     const current = new Set(articlePaths('./content/docs-5x/'));
     const archiveOnly = articlePaths('./content/docs/').filter(slug => !current.has(slug));
     return [
+      ...historicalDocsRedirects(),
+      // Match historical directory URLs before applying the usual slash normalization.
+      { source: '/:path+/', destination: '/:path+', permanent: true },
       { source: '/docs/index', destination: '/docs', permanent: true },
       ...archiveOnly.flatMap(slug => [
         [`/docs/${slug}`, `/docs/legacy/${slug}`],
