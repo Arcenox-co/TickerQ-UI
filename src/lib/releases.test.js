@@ -215,7 +215,7 @@ describe('release feed rendering and exports', () => {
     expect(unavailable).not.toContain('No 5.x release has been published');
     for (const html of [empty, unavailable]) {
       expect(html).toContain(`href="${releasesUrl}"`);
-      expect(html).toContain('href="/docs/releases"');
+      expect(html).toContain('href="/docs/legacy/releases"');
     }
   });
 

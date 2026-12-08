@@ -37,7 +37,7 @@ Percentages must be between `0` and `100`; messages are limited to 500 character
 
 Progress is a provider write, so report a completed batch, page, stage, or other useful checkpoint. Do not report every record in a tight loop.
 
-Every update is fenced to the execution's current acquisition generation. A late callback from an old attempt cannot overwrite a completed, cancelled, or retried execution. Starting another attempt clears the previous attempt's progress. EF Core deployments need the nullable `ProgressPercent`, `ProgressMessage`, and `ProgressUpdatedAt` columns described in the [storage upgrade guide](/docs/5.x/guides/storage-upgrade).
+Every update is fenced to the execution's current acquisition generation. A late callback from an old attempt cannot overwrite a completed, cancelled, or retried execution. Starting another attempt clears the previous attempt's progress. EF Core deployments need the nullable `ProgressPercent`, `ProgressMessage`, and `ProgressUpdatedAt` columns described in the [storage upgrade guide](/docs/guides/storage-upgrade).
 
 ## Run a durable job again
 
@@ -50,9 +50,9 @@ Every update is fenced to the execution's current acquisition generation. A late
 
 These are real executions. Application side effects, logs, results, monitoring, and retention behave normally.
 
-The host that receives the request dispatches the work, so its scheduler must be running and licensed. On a host configured with `DisableBackgroundServices()`, these operations fail. See [on-demand manager operations](/docs/5.x/guides/managers#run-retry-and-cancel-on-demand).
+The host that receives the request dispatches the work, so its scheduler must be running and licensed. On a host configured with `DisableBackgroundServices()`, these operations fail. See [on-demand manager operations](/docs/guides/managers#run-retry-and-cancel-on-demand).
 
-Automatic retries after a failed attempt are configured separately with `Retries` and `RetryIntervals`. The `RetryPolicy.Fixed(...)` and `RetryPolicy.Exponential(...)` helpers build those intervals; see [retries and timeouts](/docs/5.x/guides/job-lifecycle#retries-and-timeouts).
+Automatic retries after a failed attempt are configured separately with `Retries` and `RetryIntervals`. The `RetryPolicy.Fixed(...)` and `RetryPolicy.Exponential(...)` helpers build those intervals; see [retries and timeouts](/docs/guides/job-lifecycle#retries-and-timeouts).
 
 ## Retry a chain from the middle
 
@@ -99,7 +99,7 @@ await ChargeAndPublishInvoiceAsync(cancellationToken);
 
 Remote SDK functions require a durable execution and cannot use this local test endpoint. Progress reported during a test is visible only while that bounded test result remains in the current dashboard host.
 
-For work you want to revisit without executing, save a [time draft or chain template](/docs/5.x/dashboard/saved-work).
+For work you want to revisit without executing, save a [time draft or chain template](/docs/dashboard/saved-work).
 
 ## Control time in automated tests
 

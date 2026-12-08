@@ -21,4 +21,4 @@ export default function proxy(request: NextRequest) {
   return response;
 }
 
-export const config = { matcher: ['/docs/:path*'] };
+export const config = { matcher: ['/docs/:path*', '/docs.mdx'] };

@@ -52,7 +52,7 @@ public class InvoiceJobs(ILogger<InvoiceJobs> logger)
 
 Keep function names stable: persisted schedules refer to them. `MapTicker<GenerateInvoicesJob>()` uses the class name by default; rename it deliberately or register it through a named `MapTickerGroup` when you need an explicit mapped identity. For attributes, the source generator creates the dispatch code from the explicit name. Constructor dependencies are supplied through DI in both forms. Pass the provided cancellation token to asynchronous operations.
 
-For explicit class or delegate registration, see [function registration](/docs/5.x/guides/function-registration).
+For explicit class or delegate registration, see [function registration](/docs/guides/function-registration).
 
 ## Typed requests
 
@@ -123,13 +123,13 @@ public class OrderJobs(ILogger<OrderJobs> logger)
   </Tab>
 </Tabs>
 
-Treat request changes as a contract migration. Changing a stored payload's shape can prevent an older job from executing; inspect contract-drift diagnostics instead of silently assuming it was processed. These request classes need no `JsonSerializerContext` in a normal managed application. Native AOT or explicitly reflection-free JSON requires generated metadata for every typed request; see [Native AOT](/docs/5.x/guides/native-aot).
+Treat request changes as a contract migration. Changing a stored payload's shape can prevent an older job from executing; inspect contract-drift diagnostics instead of silently assuming it was processed. These request classes need no `JsonSerializerContext` in a normal managed application. Native AOT or explicitly reflection-free JSON requires generated metadata for every typed request; see [Native AOT](/docs/guides/native-aot).
 
-For returned values, committed parent results, compression, and generated JSON metadata, see [requests and results](/docs/5.x/guides/requests-results).
+For returned values, committed parent results, compression, and generated JSON metadata, see [requests and results](/docs/guides/requests-results).
 
 ## Per-function concurrency
 
-`maxConcurrency: 1` allows one invocation of this function at a time **on each host**, including chained jobs. Other invocations wait for a permit. This is separate from the scheduler's total worker capacity and from a cron job's [skip-on-overlap policy](/docs/5.x/guides/cron-overlap). It is not a distributed lock across servers.
+`maxConcurrency: 1` allows one invocation of this function at a time **on each host**, including chained jobs. Other invocations wait for a permit. This is separate from the scheduler's total worker capacity and from a cron job's [skip-on-overlap policy](/docs/guides/cron-overlap). It is not a distributed lock across servers.
 
 ## Execution scope
 
@@ -148,4 +148,4 @@ Each local function attempt gets a new asynchronous DI scope. Resolve scoped ser
 
 `RequestCancellation()` is cooperative: code that ignores the token keeps running. To stop another job, use the manager's `RequestCancellationAsync(id)`.
 
-Use `ILogger` for [captured execution logs](/docs/5.x/guides/execution-logs). Make external side effects idempotent: retries or recovery can invoke a function again even when execution ownership is correctly fenced.
+Use `ILogger` for [captured execution logs](/docs/guides/execution-logs). Make external side effects idempotent: retries or recovery can invoke a function again even when execution ownership is correctly fenced.

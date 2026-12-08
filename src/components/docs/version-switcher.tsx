@@ -7,7 +7,7 @@ import { Popover, PopoverContent, PopoverTrigger } from 'fumadocs-ui/components/
 import { docsVersions, packageTargets, stablePackageVersion, type DocsVersion } from '@/lib/docs-versions';
 
 const editions: { version: DocsVersion; title: string; badge: string; description: string }[] = [
-  { version: '5.x', title: 'TickerQ 5.x', badge: 'Commercial', description: 'Community, Evaluation, and paid plans' },
+  { version: '5.x', title: 'Current (5.x)', badge: 'Commercial', description: 'Community, Evaluation, and paid plans' },
   { version: 'legacy', title: 'Legacy', badge: 'Open source', description: 'Documentation for earlier releases' },
 ];
 
@@ -30,7 +30,7 @@ export function VersionSwitcher({ version, destinations }: {
           className="group flex min-h-11 w-full items-center gap-3 rounded-lg border border-fd-border bg-fd-secondary/40 px-2.5 py-2 text-start transition-colors hover:border-fd-primary/30 hover:bg-fd-accent data-[state=open]:border-fd-primary/40 data-[state=open]:bg-fd-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fd-primary"
         >
           <span className="shrink-0 rounded-md border border-fd-border bg-fd-background px-2 py-1 text-xs font-semibold tabular-nums text-fd-foreground">
-            {version === '5.x' ? '5.x' : 'Legacy'}
+            {version === '5.x' ? 'Current (5.x)' : 'Legacy'}
           </span>
           <span className="min-w-0 flex-1 truncate text-sm font-medium text-fd-foreground">{current.badge}</span>
           <ChevronDown className="size-4 shrink-0 text-fd-muted-foreground transition-transform group-data-[state=open]:rotate-180" aria-hidden />

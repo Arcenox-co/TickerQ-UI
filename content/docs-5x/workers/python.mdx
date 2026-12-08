@@ -1,0 +1,64 @@
+---
+title: "Python worker SDK quick start"
+description: "Install tickerq-sdk from PyPI, register an async Python function with a typed request, and run it from the TickerQ dashboard."
+---
+
+Use [tickerq-sdk](https://pypi.org/project/tickerq-sdk/) to run an async function in Python while your .NET scheduler manages the job and its execution history.
+
+## Before you start
+
+Use Python 3.10 or later and a running TickerQ Core scheduler with SDK workers enabled. For a local walkthrough, [start the sample scheduler](/docs/guides/sdk-workers#start-the-sample-scheduler). Its dashboard is at `http://localhost:5340/tickerq/dashboard` and its worker endpoint is `http://localhost:5341`.
+
+In the worker terminal, export `TICKERQ_GRPC_URL` with the scheduler’s HTTP/2 endpoint and `TICKERQ_NODE_KEY` with the same secret you configured in Core. The sample accepts the worker name `reports`. On your own host, authorize that name with a [worker credential](/docs/guides/worker-operations).
+
+For the local sample, set the endpoint in that terminal.
+
+```sh
+export TICKERQ_GRPC_URL=http://localhost:5341
+```
+
+## Install the SDK
+
+In a new directory, create a virtual environment and install the package. These commands use a POSIX shell.
+
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install tickerq-sdk==0.1.0
+```
+
+## Register your first function
+
+Save this as `worker.py`. The decorator publishes the request and result types to Core. The dashboard uses the request model when you create a job.
+
+```python
+import asyncio
+import os
+
+from pydantic import BaseModel
+from tickerq import JobContext, Worker
+
+worker = Worker(name="reports", endpoint=os.environ["TICKERQ_GRPC_URL"],
+                api_key=os.environ["TICKERQ_NODE_KEY"])
+
+class ReportRequest(BaseModel):
+    name: str
+
+@worker.function("Billing.Report", request=ReportRequest, result=str, example={"name": "TickerQ"})
+async def report(ctx: JobContext[ReportRequest]) -> str:
+    await ctx.log(f"Preparing report for {ctx.request.name}")
+    return f"Report for {ctx.request.name}"
+
+if __name__ == "__main__":
+    asyncio.run(worker.run())
+```
+
+```sh
+python worker.py
+```
+
+## Run the job in the dashboard
+
+Under **Cluster nodes**, look for `reports`. In **Time Tickers**, create a job, select `Billing.Report` under that worker, and schedule it for now with `{"name":"TickerQ"}`. The completed execution should show the result `"Report for TickerQ"` and the log entry `Preparing report for TickerQ`.
+
+To submit jobs from Python code, follow [Schedule from an SDK](/docs/guides/worker-operations#schedule-from-an-sdk).

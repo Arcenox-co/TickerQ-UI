@@ -12,7 +12,7 @@ Job alerts and monitoring messages share an HTTP transport, but their queues hav
 | Alert rule | Process-local event queue, cooldowns, and counters | A crash loses pending events and counters; a graceful shutdown drains the queue for up to `ShutdownDrainTimeout` |
 | Monitor | Persistent incident state and delivery queue when the operational provider supports it | Saved transitions resume after their leases expire |
 
-Settings persist in the operational store. That does not make ordinary event delivery durable. On a graceful shutdown the alert worker stops after the scheduler, accepts no new events, and keeps delivering queued alerts for up to `ShutdownDrainTimeout`, bounded by the host's shutdown deadline. Alerts still queued when that window closes are discarded with a logged warning. Event alerts have no replay, cluster-wide cooldown, or exactly-once delivery. Monitor queues also permit duplicates after a crash or an ambiguous HTTP result. Custom receivers can deduplicate with `eventId`; see [persistent monitoring delivery](/docs/5.x/integrations/monitoring#persistent-incident-state-and-delivery).
+Settings persist in the operational store. That does not make ordinary event delivery durable. On a graceful shutdown the alert worker stops after the scheduler, accepts no new events, and keeps delivering queued alerts for up to `ShutdownDrainTimeout`, bounded by the host's shutdown deadline. Alerts still queued when that window closes are discarded with a logged warning. Event alerts have no replay, cluster-wide cooldown, or exactly-once delivery. Monitor queues also permit duplicates after a crash or an ambiguous HTTP result. Custom receivers can deduplicate with `eventId`; see [persistent monitoring delivery](/docs/integrations/monitoring#persistent-incident-state-and-delivery).
 
 HTTP success means the endpoint accepted the request. It does not prove that a person saw the message. Use an external alerting system for requirements such as guaranteed escalation or a permanent incident audit trail.
 
@@ -65,7 +65,7 @@ Job request bodies and stack traces are not included in integration events. Fail
 | Activity reports failure | Check its HTTP/timeout result, destination policy, DNS/TLS, and the current webhook credentials |
 | Settings are unavailable | Check the provider schema, shared Data Protection keys, and application name |
 | Saving reports a conflict | Reload the configuration and reapply the intended edit; another administrator or replica changed its version |
-| A recovery message is missing | Check that recovery is enabled and that the monitor recorded success after opening an incident; see [monitor states](/docs/5.x/integrations/monitoring#understand-monitor-state) |
+| A recovery message is missing | Check that recovery is enabled and that the monitor recorded success after opening an incident; see [monitor states](/docs/integrations/monitoring#understand-monitor-state) |
 | Nothing arrives after an application outage | Event queues are lost on restart; monitors resume only when an application replica is running |
 
 A **Send test** action sends a sample job alert to the saved connection, even if the connection is paused. It does not run a job, exercise event matching, or prove that a monitor will open and recover. Only one test can be in progress per node.

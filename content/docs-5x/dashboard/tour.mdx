@@ -5,7 +5,7 @@ description: "Explore each part of the 5.x dashboard with screenshots from the r
 
 The dashboard brings scheduling, execution history, and runtime configuration into your application. This tour uses **real screenshots from two local 5.x demo nodes** sharing one migrated SQLite store. The fixture includes time and cron jobs, grouped chains, database logs, saved work, cluster state, integrations, and AI investigations. Counts and timestamps are sample activity, not performance benchmarks. Workspace names and certificate identifiers are anonymized.
 
-Select any screenshot to open the full-size image. See [dashboard setup](/docs/5.x/dashboard) to add the dashboard to your host, and [authentication](/docs/5.x/dashboard/authentication) before exposing it outside local development.
+Select any screenshot to open the full-size image. See [dashboard setup](/docs/dashboard) to add the dashboard to your host, and [authentication](/docs/dashboard/authentication) before exposing it outside local development.
 
 ## Navigate by task
 
@@ -30,13 +30,13 @@ The create flow can run a new function or chain as an ephemeral test before savi
 
 <DashboardScreenshot name="time-tickers" alt="Time tickers table showing waiting, completed, failed, and chained jobs" caption="Waiting is the dashboard label for persisted Idle work; chain badges summarize the whole workflow." />
 
-Learn about [time scheduling](/docs/5.x/guides/scheduling/time-ticker) and [cancellation](/docs/5.x/guides/job-lifecycle).
+Learn about [time scheduling](/docs/guides/scheduling/time-ticker) and [cancellation](/docs/guides/job-lifecycle).
 
 ## Saved work
 
 Saved work separates non-executable drafts from reusable chain templates. It is a side panel rather than a sidebar view: open it with **Drafts & templates** on Time Tickers or **Templates** on Cron Tickers. Search and order saved definitions, open a draft to edit its inherited execution time, or update a template in place. **Review activation** on a draft opens **Activate draft**, where you keep or change its time and choose **Activate now** or **Activate and schedule**; the graph is published once through a durable activation claim.
 
-Read [drafts, templates, and activation](/docs/5.x/dashboard/saved-work).
+Read [drafts, templates, and activation](/docs/dashboard/saved-work).
 
 <DashboardScreenshot name="saved-work" alt="Saved work panel showing one-time drafts and reusable workflow templates" caption="Drafts remain non-executable until activation; templates preserve reusable graph structure." />
 
@@ -48,7 +48,7 @@ Create or edit a chain as a graph. A group starts its member jobs together, wait
 
 ## Cron tickers
 
-View recurring definitions with both the cron expression and its human-readable meaning. Check the next run, enable or disable a schedule, and open its occurrence history. A chain badge identifies recurring workflows, and a **From code** badge marks schedules declared with [`SeedCronTickers`](/docs/5.x/guides/scheduling/cron-ticker#seed-cron-tickers). Edits to a **From code** schedule are replaced by the declared values when the next reconciliation epoch activates.
+View recurring definitions with both the cron expression and its human-readable meaning. Check the next run, enable or disable a schedule, and open its occurrence history. A chain badge identifies recurring workflows, and a **From code** badge marks schedules declared with [`SeedCronTickers`](/docs/guides/scheduling/cron-ticker#seed-cron-tickers). Edits to a **From code** schedule are replaced by the declared values when the next reconciliation epoch activates.
 
 <DashboardScreenshot name="cron-tickers" alt="Cron definitions with readable expressions, recurring chain badge, last status, and next run" caption="Schedules and their run history are separate: changing a definition affects future runs." />
 
@@ -60,7 +60,7 @@ Open a cron ticker to see its individual runs. Select a run for details and logs
 
 <DashboardScreenshot name="cron-chain" alt="Flowchart for one occurrence of a recurring cron chain" caption="Opening a chain badge keeps the operator scoped to that exact cron occurrence." />
 
-See [recurring chains](/docs/5.x/guides/recurring-chains) and [overlap controls](/docs/5.x/guides/cron-overlap).
+See [recurring chains](/docs/guides/recurring-chains) and [overlap controls](/docs/guides/cron-overlap).
 
 ## Chain view
 
@@ -105,8 +105,8 @@ reason.
 
 <DashboardScreenshot name="policy-moved-job" alt="Time ticker details showing its schedule policy, the original requested time, and the adjustment reason" caption="A Saturday request under Business hours moves to the next allowed weekday time." />
 
-Read [business calendars](/docs/5.x/guides/schedule-policies/business-calendars) for policy rules and date providers, and
-[late starts and catch-up](/docs/5.x/guides/schedule-policies/late-starts) for the late-start settings.
+Read [business calendars](/docs/guides/schedule-policies/business-calendars) for policy rules and date providers, and
+[late starts and catch-up](/docs/guides/schedule-policies/late-starts) for the late-start settings.
 
 ## Executions
 
@@ -122,7 +122,7 @@ Exception details prioritize the application frame and source line, while genera
 
 <DashboardScreenshot name="execution-logs" alt="Execution details with database-backed lifecycle, progress, and application failure logs" caption="The failure view highlights the application source frame while preserving lifecycle and retry evidence." />
 
-See [execution-log configuration and limits](/docs/5.x/guides/execution-logs).
+See [execution-log configuration and limits](/docs/guides/execution-logs).
 
 ## Diagnostics
 
@@ -140,7 +140,7 @@ Open a promise for the rows that need review, grouped by what went wrong with th
 
 <DashboardScreenshot name="promise-review" alt="Promise details for 'Paid orders are processed' with the rule as declared in code, done, running, and needs-review counts, and the rows grouped as never scheduled and never ran, each with Schedule job and Dismiss actions" caption="Findings are grouped by what went wrong, each with the fix it allows; Fix all repairs every open finding in one pass." />
 
-Promises are declared in code; see [Promises](/docs/5.x/guides/promises) for the builder, what a check finds, and how it behaves across nodes.
+Promises are declared in code; see [Promises](/docs/guides/promises) for the builder, what a check finds, and how it behaves across nodes.
 
 ## Integrations
 
@@ -166,11 +166,11 @@ Customize job alerts, monitor alerts, and recovery messages separately. Preview 
 
 <DashboardScreenshot name="integration-editor" alt="Slack integration editor with message template controls and a sample message preview" caption="The editor keeps the webhook secret hidden and lets you adjust the message content." />
 
-Read the [integration guide](/docs/5.x/integrations), [monitoring behavior](/docs/5.x/integrations/monitoring), and [payload templates](/docs/5.x/integrations/templates).
+Read the [integration guide](/docs/integrations), [monitoring behavior](/docs/integrations/monitoring), and [payload templates](/docs/integrations/templates).
 
 ## License
 
-See certificate validation, the workspace and plan, and the execution state reported by this host. The dashboard does not expose the raw certificate. Runtime execution state and contractual entitlement are explained in the [licensing guide](/docs/5.x/getting-started/licensing).
+See certificate validation, the workspace and plan, and the execution state reported by this host. The dashboard does not expose the raw certificate. Runtime execution state and contractual entitlement are explained in the [licensing guide](/docs/getting-started/licensing).
 
 <DashboardScreenshot name="license" alt="License page with an active Business certificate and anonymized workspace and certificate identifiers" caption="Workspace and certificate identifiers are hidden in this documentation screenshot." />
 
@@ -202,7 +202,7 @@ About shows the host's effective configuration. Its sections separate general in
 
 The dashboard uses SignalR notifications to refresh affected data. It reconnects and restores cron subscriptions after a disconnect. Active queries receive a consistency refresh approximately every 30 seconds to repair missed hints. Active chains also refresh approximately every two seconds, and a visible active log tail refreshes approximately every 1.5 seconds; these browser refreshes are separate from scheduler timing.
 
-If a view stops updating, check the browser's hub connection, authentication, reverse-proxy support, and—in a multi-replica deployment—the configured SignalR backplane. The consistency refresh provides eventual repair; it does not provide immediate cross-replica delivery. See [dashboard SignalR configuration](/docs/5.x/dashboard#signalr-in-multi-replica-deployments).
+If a view stops updating, check the browser's hub connection, authentication, reverse-proxy support, and—in a multi-replica deployment—the configured SignalR backplane. The consistency refresh provides eventual repair; it does not provide immediate cross-replica delivery. See [dashboard SignalR configuration](/docs/dashboard#signalr-in-multi-replica-deployments).
 
 A job's **Node** field displays the configured node name. Its tooltip shows the full execution-owner identifier, including the process ID and instance suffix. The owner identifies the process that acquired the job; it is not the application's namespace or a count of workers. Scheduler controls and Diagnostics refer to the responding application instance.
 
@@ -210,7 +210,7 @@ A job's **Node** field displays the configured node name. Its tooltip shows the 
 
 Open **Clustering → Nodes** to compare replicas in the current application namespace: heartbeat state, version, registered functions, execution capacity, running/queued attempts, waits, retries, and start time. Offline nodes are muted and the list is paged. An advertised dashboard URL is an operator link only; cross-node cancellation uses a durable store command rather than an HTTP request.
 
-Read [nodes and cluster operations](/docs/5.x/dashboard/clustering).
+Read [nodes and cluster operations](/docs/dashboard/clustering).
 
 <DashboardScreenshot name="nodes" alt="Nodes page showing two healthy replicas in one application namespace" caption="Heartbeat state, capacity, queue pressure, version, and registered functions make replica differences visible." />
 
@@ -234,7 +234,7 @@ Proposed changes appear as action cards that you review and confirm or dismiss. 
 
 When no model is configured, the chat explains that it is not connected and shows setup examples for a hosted model with an API key and a local model without one.
 
-See [AI assistant setup, history, source context, and automatic investigations](/docs/5.x/dashboard/ai-assistant).
+See [AI assistant setup, history, source context, and automatic investigations](/docs/dashboard/ai-assistant).
 
 ## Sign-in context
 

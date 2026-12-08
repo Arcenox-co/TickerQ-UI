@@ -3,9 +3,9 @@ title: "Dashboard scripting"
 description: "Write, test, and publish a JavaScript job from the Scripts page and give it reusable request defaults."
 ---
 
-Use a dashboard script for a job that operators need to change between application deployments. A published script appears in the function picker for time jobs, cron schedules, and chain steps. It runs inside the TickerQ host. For a handler that needs Node.js packages or a separate process, use an [SDK worker](/docs/5.x/guides/sdk-workers).
+Use a dashboard script for a job that operators need to change between application deployments. A published script appears in the function picker for time jobs, cron schedules, and chain steps. It runs inside the TickerQ host. For a handler that needs Node.js packages or a separate process, use an [SDK worker](/docs/guides/sdk-workers).
 
-This walkthrough uses the x.6.0 release of [TickerQ.Scripting](https://www.nuget.org/packages/TickerQ.Scripting) and the matching TickerQ dashboard. See [package selection](/docs/5.x/getting-started/installation#select-a-version) for your .NET target.
+This walkthrough uses the x.6.0 release of [TickerQ.Scripting](https://www.nuget.org/packages/TickerQ.Scripting) and the matching TickerQ dashboard. See [package selection](/docs/getting-started/installation#select-a-version) for your .NET target.
 
 ## Enable the Scripts page
 
@@ -27,9 +27,9 @@ builder.Services.AddTickerQ(options =>
 });
 ```
 
-With the built-in dashboard login, use the dashboard identity in `http.Items["auth.username"]` for the permission check. By default, dashboard users can read scripts. Creating, test-running, editing, and publishing require script management permission, a writable dashboard and an active license. Grant the permission to people you trust to deploy code in the scheduler. See [dashboard authorization](/docs/5.x/dashboard/authorization).
+With the built-in dashboard login, use the dashboard identity in `http.Items["auth.username"]` for the permission check. By default, dashboard users can read scripts. Creating, test-running, editing, and publishing require script management permission, a writable dashboard and an active license. Grant the permission to people you trust to deploy code in the scheduler. See [dashboard authorization](/docs/dashboard/authorization).
 
-With EF Core, apply your application's migration for `TickerQScripts` before starting the host. Use durable storage if scripts and libraries must survive a restart or be shared across replicas. See the [storage upgrade reference](/docs/5.x/guides/storage-upgrade#add-sdk-worker-and-script-storage).
+With EF Core, apply your application's migration for `TickerQScripts` before starting the host. Use durable storage if scripts and libraries must survive a restart or be shared across replicas. See the [storage upgrade reference](/docs/guides/storage-upgrade#add-sdk-worker-and-script-storage).
 
 ## Create a queue-depth check
 

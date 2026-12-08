@@ -5,13 +5,15 @@ description: "Connect Node.js, .NET, and Python workers directly to Core and run
 
 A TickerQ scheduler can dispatch a job to a Node.js, .NET, or Python process. The worker opens an outbound gRPC connection to your ASP.NET Core application and registers its functions. Core owns the schedules, requests, and execution history. Operators use the same dashboard for local functions and SDK workers.
 
+To register your first function with a published package, choose the [Node.js worker quick start](/docs/workers/nodejs), [.NET worker quick start](/docs/workers/dotnet), or [Python worker quick start](/docs/workers/python).
+
 ## Install the worker SDK
 
 Enable direct workers in the host with [TickerQ.RemoteExecutor](https://www.nuget.org/packages/TickerQ.RemoteExecutor). Match its version to the TickerQ package in your host. The Node.js and Python SDKs have independent versions.
 
 | Worker project | Install |
 | --- | --- |
-| [.NET on NuGet](https://www.nuget.org/packages/TickerQ.SDK) | For .NET 10, run `dotnet add package TickerQ --version TICKERQ_VERSION_NET10` and `dotnet add package TickerQ.SDK --version TICKERQ_VERSION_NET10`. For other targets, use the [matching package version](/docs/5.x/getting-started/installation#select-a-version). |
+| [.NET on NuGet](https://www.nuget.org/packages/TickerQ.SDK) | For .NET 10, run `dotnet add package TickerQ --version TICKERQ_VERSION_NET10` and `dotnet add package TickerQ.SDK --version TICKERQ_VERSION_NET10`. For other targets, use the [matching package version](/docs/getting-started/installation#select-a-version). |
 | [Node.js on npm](https://www.npmjs.com/package/@tickerq/sdk) | `npm install @tickerq/sdk`. To pin the example version, use `"@tickerq/sdk": "1.0.0"` in your `package.json` dependencies. |
 | [Python on PyPI](https://pypi.org/project/tickerq-sdk/0.1.0/) | `python -m pip install tickerq-sdk==0.1.0` in a Python 3.10 or newer environment. Import the SDK as `tickerq`. |
 
@@ -19,14 +21,23 @@ Enable direct workers in the host with [TickerQ.RemoteExecutor](https://www.nuge
 
 From the [TickerQ sample checkout](https://github.com/Arcenox-co/TickerQ/tree/python-sdk-v0.1.0), use the .NET 10 SDK for the sample host. Pick one worker to start. You can add the others to the same running host later.
 
-1. Set `TICKERQ_NODE_KEY` to one randomly generated development secret of at least 32 characters. For example, generate it once with `openssl rand -hex 32` and export that **same value** in each sample terminal. Set `TICKERQ_LICENSE_PATH` to the absolute path of your development license for Core and the .NET worker. See [license configuration](/docs/5.x/getting-started/licensing).
+### Start the sample scheduler
+
+Clone the sample tag and open the repository root.
+
+```sh
+git clone --branch python-sdk-v0.1.0 --depth 1 https://github.com/Arcenox-co/TickerQ.git tickerq-worker-sample
+cd tickerq-worker-sample
+```
+
+1. Set `TICKERQ_NODE_KEY` to one randomly generated development secret of at least 32 characters. For example, generate it once with `openssl rand -hex 32` and export that **same value** in each sample terminal. Set `TICKERQ_LICENSE_PATH` to the absolute path of your development license for Core and the .NET worker. See [license configuration](/docs/getting-started/licensing).
 2. Start the SQLite-backed scheduler from the repository root. Keep it running while you start a worker in another terminal.
 
 ```sh
 dotnet run --project samples/TickerQ.Sample.NodeGrpc
 ```
 
-3. From the repository root in the worker terminal, run one of the following.
+Leave the scheduler running. For a published SDK, continue with your language quick start above. To run the repository’s sample worker instead, open a second terminal at the repository root and use one of the commands below.
 
 ### Node.js
 
@@ -73,7 +84,7 @@ Open **Cluster nodes** and confirm the worker is connected. Under **Time Tickers
 { "name": "TickerQ" }
 ```
 
-Open the completed job to see the greeting in its result and the worker's message in **Logs**. To try a cross-language chain, start the Node.js and Python samples, choose `NodeReport` as the root, and add `Analytics.Report` as its child on success. Give both steps the request above. The Python result includes the Node greeting in `upstream_message`. See [job chaining](/docs/5.x/guides/job-chaining).
+Open the completed job to see the greeting in its result and the worker's message in **Logs**. To try a cross-language chain, start the Node.js and Python samples, choose `NodeReport` as the root, and add `Analytics.Report` as its child on success. Give both steps the request above. The Python result includes the Node greeting in `upstream_message`. See [job chaining](/docs/guides/job-chaining).
 
 ## Connect your own application
 
@@ -92,72 +103,18 @@ options.AddSdkWorkers(workers =>
 });
 ```
 
-Call `app.UseTickerQ()` during normal startup. Set `TICKERQ_GRPC_URL` in the worker to Core's gRPC address and `REPORTS_WORKER_KEY` to the matching secret. The following are alternatives for implementing a worker named `reports`. Give simultaneous worker processes distinct names.
+Call `app.UseTickerQ()` during normal startup. Set `TICKERQ_GRPC_URL` in the worker to Core's gRPC address and `REPORTS_WORKER_KEY` to the matching secret. Set the worker name and environment variable names to match your host configuration. The language quick starts below use the shared key from the local sample.
 
 ### Register a Node.js function
 
-Use `@tickerq/sdk`. A handler can log through the context and pass its abort signal to cancellable operations. Call `sdk.stop()` on graceful shutdown.
-
-```js
-import { TickerQSdk } from '@tickerq/sdk';
-
-const sdk = new TickerQSdk(options => options
-  .connectToCore(process.env.TICKERQ_GRPC_URL)
-  .setApiKey(process.env.REPORTS_WORKER_KEY)
-  .setNodeName('reports'));
-
-sdk.registerFunction('Reports.Ping', async context => {
-  context.logger.info('Report worker is ready');
-});
-
-await sdk.start();
-```
-
-For a typed function, use `sdk.function(name).withRequest(...).withResult(...).handle(...)`. The `NodeReport` sample supplies JSON schemas and publishes the result with `context.setResult(value)`.
+Follow the [Node.js quick start](/docs/workers/nodejs) to install `@tickerq/sdk`, register `NodeReport`, and see the greeting in the dashboard.
 
 ### Register a .NET function
 
-Reference `TickerQ` and `TickerQ.SDK` in the worker. Register ordinary `[TickerFunction]` methods in this project. A `TickerFunctionContext<TRequest>` parameter declares the request type. The sample's `BillingJobs.cs` shows a typed result and a handler that accepts a `CancellationToken`.
-
-```csharp
-using Microsoft.Extensions.Hosting;
-using TickerQ.DependencyInjection;
-using TickerQ.SDK.DependencyInjection;
-
-var builder = Host.CreateApplicationBuilder(args);
-builder.Services.AddTickerQ(options => options.AddTickerQSdk(worker => worker
-    .ConnectToCore(builder.Configuration["TICKERQ_GRPC_URL"]!)
-    .SetApiKey(builder.Configuration["REPORTS_WORKER_KEY"]!)
-    .SetNodeName("reports")));
-
-using var host = builder.Build();
-host.UseTickerQ();
-await host.RunAsync();
-```
+Follow the [.NET quick start](/docs/workers/dotnet) to install `TickerQ.SDK` and run an attributed C# function in a separate process.
 
 ### Register a Python function
 
-Use the `tickerq` module from `tickerq-sdk`. The decorator derives request and result schemas from Python types. The dashboard uses the request schema when a user creates or edits a job.
+Follow the [Python quick start](/docs/workers/python) to install `tickerq-sdk` and expose a typed async function with a decorator.
 
-```python
-import asyncio
-import os
-
-from pydantic import BaseModel
-from tickerq import JobContext, Worker
-
-worker = Worker(name="reports", endpoint=os.environ["TICKERQ_GRPC_URL"],
-                api_key=os.environ["REPORTS_WORKER_KEY"])
-
-class ReportRequest(BaseModel):
-    name: str
-
-@worker.function("Billing.Report", request=ReportRequest, result=str, example={"name": "TickerQ"})
-async def report(ctx: JobContext[ReportRequest]) -> str:
-    await ctx.log(f"Preparing report for {ctx.request.name}")
-    return f"Report for {ctx.request.name}"
-
-asyncio.run(worker.run())
-```
-
-Core stores a worker function as `FunctionName@worker-name`. For the Python example, schedule `Billing.Report@reports` from code. In the dashboard, search by function or worker name. For credentials, producer permissions, deployment, and recovery, see [operating SDK workers](/docs/5.x/guides/worker-operations).
+Core stores a worker function as `FunctionName@worker-name`. For the Python quick start, schedule `Billing.Report@reports` from code. In the dashboard, search by function or worker name. For credentials, producer permissions, deployment, and recovery, see [operating SDK workers](/docs/guides/worker-operations).

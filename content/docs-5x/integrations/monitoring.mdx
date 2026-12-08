@@ -21,7 +21,7 @@ Daily deadlines run every day, including weekends. They have no weekday/calendar
 
 ### Long-running executions and failure streaks
 
-A long-running threshold can be 5 seconds–7 days. Monitoring observes execution duration; it does not change the function's timeout, retry policy, or scheduler capacity. Use the [scheduler configuration](/docs/5.x/guides/scheduler) for execution controls.
+A long-running threshold can be 5 seconds–7 days. Monitoring observes execution duration; it does not change the function's timeout, retry policy, or scheduler capacity. Use the [scheduler configuration](/docs/guides/scheduler) for execution controls.
 
 A repeated-failure monitor can open an incident after its threshold is reached, then remain open even if the failures age out of the lookback. A cancellation breaks the streak, but does not confirm recovery. Recovery needs a subsequent successful execution.
 
@@ -58,7 +58,7 @@ Recovery is a transition for an existing incident, not a notification for every 
 - State is encrypted with Data Protection purpose `TickerQ.Integrations.Monitoring.v1`. Retain/share the same application name and key ring as configuration. State updates use version comparisons; a one-minute scan lease coordinates replicas without PostgreSQL-specific behavior. Custom providers must explicitly implement the monitoring storage capability; otherwise the dashboard reports it unavailable.
 - Each monitor opens one incident and sends one transition per enabled destination. Optional recovery is queued when success confirms recovery and the monitored condition is clear. Monitoring selects destinations directly; it does not need a separate Alert rule or use event-rule cooldowns.
 - A bounded persistent queue holds up to 256 delivery attempts. Detected transitions are saved first, including paired alert/recovery transitions, even when that queue is full. Each monitor retains at most one bounded observation batch of transitions and waits for them to enter the delivery queue before reading another batch. The checkpoint and transition records commit together. Pending counts include both stages; restart and queue pressure do not discard already detected incidents. Delivery runs separately from checks.
-- Each pending delivery has a ten-minute expiring lease. Failed delivery batches are retried after one and two minutes, with at most three batches; each batch uses the [HTTP transport retry policy](/docs/5.x/integrations/delivery#http-attempts-and-retries). Results appear in Activity. A crash after remote acceptance can cause a duplicate after lease expiry: receivers can deduplicate using the stable `eventId`. This is not exactly-once delivery or guaranteed escalation.
+- Each pending delivery has a ten-minute expiring lease. Failed delivery batches are retried after one and two minutes, with at most three batches; each batch uses the [HTTP transport retry policy](/docs/integrations/delivery#http-attempts-and-retries). Results appear in Activity. A crash after remote acceptance can cause a duplicate after lease expiry: receivers can deduplicate using the stable `eventId`. This is not exactly-once delivery or guaranteed escalation.
 - Persisted monitoring delivery history is bounded to the latest 50 results and seven days. It is operational feedback, not a permanent audit log. Pausing/removing a monitor or connection discards its pending deliveries; an already in-flight HTTP request may finish.
 
 ## Provider queries and limits

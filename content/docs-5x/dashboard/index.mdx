@@ -7,7 +7,7 @@ Add `TickerQ.Dashboard` alongside core and register it inside `AddTickerQ`. The 
 
 <DashboardScreenshot name="overview" alt="TickerQ documentation demo overview with scheduler controls, execution charts, jobs, and cluster capacity" caption="The dashboard runs inside your application. This screenshot comes from the reproducible 5.x documentation demo." />
 
-[Take the visual dashboard tour](/docs/5.x/dashboard/tour) for screenshots of each view, including chains, execution logs, diagnostics, and integrations.
+[Take the visual dashboard tour](/docs/dashboard/tour) for screenshots of each view, including chains, execution logs, diagnostics, and integrations.
 
 ## Use your host authentication
 
@@ -22,9 +22,9 @@ options.AddDashboard(dashboard =>
 });
 ```
 
-Reuse your application's database users, cookies, JWTs, or OIDC sign-in. Configure the host's authentication scheme and `SchedulerOperators` authorization policy before `AddTickerQ`, then run authentication/authorization middleware before `UseTickerQ`. The [existing-users guide](/docs/5.x/dashboard/existing-users) includes a full role-based example; [roles and permissions](/docs/5.x/dashboard/authorization) also covers permission claims and scopes.
+Reuse your application's database users, cookies, JWTs, or OIDC sign-in. Configure the host's authentication scheme and `SchedulerOperators` authorization policy before `AddTickerQ`, then run authentication/authorization middleware before `UseTickerQ`. The [existing-users guide](/docs/dashboard/existing-users) includes a full role-based example; [roles and permissions](/docs/dashboard/authorization) also covers permission claims and scopes.
 
-For a loopback-only local demo, explicitly opt into `dashboard.AllowAnonymousDashboard()`. Anyone who can reach an anonymous dashboard can operate its jobs. The production choices and signing-key requirements are covered in [authentication and deployment](/docs/5.x/dashboard/authentication).
+For a loopback-only local demo, explicitly opt into `dashboard.AllowAnonymousDashboard()`. Anyone who can reach an anonymous dashboard can operate its jobs. The production choices and signing-key requirements are covered in [authentication and deployment](/docs/dashboard/authentication).
 
 ## Find what you need
 
@@ -38,8 +38,8 @@ For a loopback-only local demo, explicitly opt into `dashboard.AllowAnonymousDas
 | Executions and chain view | Per-run status, progress, ownership, requests/results, errors, and logs |
 | Diagnostics | Runtime warnings, health, and recovery information |
 | Integrations | Connections, alert rules, monitoring, and delivery feedback |
-| Nodes | Scheduler replicas, capacity, and connected [Node.js, .NET, and Python workers](/docs/5.x/guides/sdk-workers) |
-| Scripts | [Author, test, and publish JavaScript jobs](/docs/5.x/guides/scripting) when scripting is enabled |
+| Nodes | Scheduler replicas, capacity, and connected [Node.js, .NET, and Python workers](/docs/guides/sdk-workers) |
+| Scripts | [Author, test, and publish JavaScript jobs](/docs/guides/scripting) when scripting is enabled |
 | AI → Chat AI | The TickerQ Assistant: Overview, Chat, and Investigations tabs with saved diagnoses and reviewed action cards |
 | License | Certificate and entitlement status |
 | About | Registered functions, scheduler settings, retention, and execution-log configuration |
@@ -52,18 +52,18 @@ The chain badge summarizes the root and all descendants. It shows **Running** wh
 
 | Task | Guide |
 | --- | --- |
-| Connect existing database users or SSO | [Use existing users](/docs/5.x/dashboard/existing-users) |
-| Separate viewer, operator, and administrator access | [Roles and permissions](/docs/5.x/dashboard/authorization) |
-| Choose credentials, sessions, proxy, and origin settings | [Authentication and deployment](/docs/5.x/dashboard/authentication) |
-| Learn the views and controls | [Dashboard tour](/docs/5.x/dashboard/tour) |
-| Save an unfinished chain or reusable design | [Drafts and templates](/docs/5.x/dashboard/saved-work) |
-| Discover replicas and route cancellation | [Nodes and cluster operations](/docs/5.x/dashboard/clustering) |
+| Connect existing database users or SSO | [Use existing users](/docs/dashboard/existing-users) |
+| Separate viewer, operator, and administrator access | [Roles and permissions](/docs/dashboard/authorization) |
+| Choose credentials, sessions, proxy, and origin settings | [Authentication and deployment](/docs/dashboard/authentication) |
+| Learn the views and controls | [Dashboard tour](/docs/dashboard/tour) |
+| Save an unfinished chain or reusable design | [Drafts and templates](/docs/dashboard/saved-work) |
+| Discover replicas and route cancellation | [Nodes and cluster operations](/docs/dashboard/clustering) |
 | Scale live updates across dashboard replicas | [SignalR in multi-replica deployments](#signalr-in-multi-replica-deployments) |
-| Ask questions and review proposed actions | [AI assistant](/docs/5.x/dashboard/ai-assistant) |
+| Ask questions and review proposed actions | [AI assistant](/docs/dashboard/ai-assistant) |
 
 ## Optional capabilities
 
-Enable [database execution logs](/docs/5.x/guides/execution-logs) for retained tails and [Integrations](/docs/5.x/integrations) for Slack, Teams, and webhook configuration. The optional [AI assistant](/docs/5.x/dashboard/ai-assistant) can inspect runtime data, save diagnoses, and draft actions for confirmation. Saved definitions and cluster control depend on capabilities supplied by the operational provider.
+Enable [database execution logs](/docs/guides/execution-logs) for retained tails and [Integrations](/docs/integrations) for Slack, Teams, and webhook configuration. The optional [AI assistant](/docs/dashboard/ai-assistant) can inspect runtime data, save diagnoses, and draft actions for confirmation. Saved definitions and cluster control depend on capabilities supplied by the operational provider.
 
 
 ## Path, appearance, and read-only access
@@ -80,7 +80,7 @@ dashboard.SetReadOnly(context => !context.User.IsInRole("SchedulerAdmin"));
 dashboard.SetGroupName("tickerq"); // Optional OpenAPI endpoint group.
 ```
 
-`SetBasePath` changes the dashboard mount point, including its API and live-update routes. Preserve that prefix through your reverse proxy. `SetEnvironmentName` adds a visible deployment label to the dashboard and sign-in page; it does not change the scheduler namespace. `SetLogoUrl` accepts an absolute URL or browser-reachable path. `SetTimeZone` sets the dashboard display default; it does not alter the scheduler's cron interpretation. `SetReadOnly(true)` is the unconditional alternative to a per-user predicate. The `context.User` example assumes host authentication; with the dashboard's built-in schemes, see [read-only predicates with built-in schemes](/docs/5.x/dashboard/authentication#read-only-predicates-with-built-in-schemes). `SetGroupName` changes only the OpenAPI group assigned to dashboard endpoints. In host mode, the same user permissions drive the visible controls and the server write gate; see [dashboard enforcement](/docs/5.x/dashboard/authorization#what-the-dashboard-enforces).
+`SetBasePath` changes the dashboard mount point, including its API and live-update routes. Preserve that prefix through your reverse proxy. `SetEnvironmentName` adds a visible deployment label to the dashboard and sign-in page; it does not change the scheduler namespace. `SetLogoUrl` accepts an absolute URL or browser-reachable path. `SetTimeZone` sets the dashboard display default; it does not alter the scheduler's cron interpretation. `SetReadOnly(true)` is the unconditional alternative to a per-user predicate. The `context.User` example assumes host authentication; with the dashboard's built-in schemes, see [read-only predicates with built-in schemes](/docs/dashboard/authentication#read-only-predicates-with-built-in-schemes). `SetGroupName` changes only the OpenAPI group assigned to dashboard endpoints. In host mode, the same user permissions drive the visible controls and the server write gate; see [dashboard enforcement](/docs/dashboard/authorization#what-the-dashboard-enforces).
 
 ## SignalR in multi-replica deployments
 
@@ -104,6 +104,6 @@ This backplane is separate from TickerQ's optional Redis operational/cache provi
 
 Use a unique channel prefix when applications share Redis. Because the dashboard retains WebSocket, Server-Sent Events, and long-polling fallback, Redis deployments also need load-balancer session affinity. Azure-hosted applications can configure `AddAzureSignalR(...)` through the same hook instead. A 30-second consistency refresh repairs missed hints for active views, but it does not provide immediate cross-replica delivery.
 
-At the reverse proxy, preserve the dashboard base path, pass WebSocket upgrade headers, disable buffering for Server-Sent Events, and set the upstream read timeout above the SignalR keep-alive interval. See [authentication and deployment](/docs/5.x/dashboard/authentication#signalr-and-reverse-proxies) and [live-update troubleshooting](/docs/5.x/guides/troubleshooting#dashboard-live-updates-are-delayed).
+At the reverse proxy, preserve the dashboard base path, pass WebSocket upgrade headers, disable buffering for Server-Sent Events, and set the upstream read timeout above the SignalR keep-alive interval. See [authentication and deployment](/docs/dashboard/authentication#signalr-and-reverse-proxies) and [live-update troubleshooting](/docs/guides/troubleshooting#dashboard-live-updates-are-delayed).
 
 Set integration `DashboardUrl` to the externally reachable dashboard URL if alert messages should link back here. The URL is for message links; it does not enable dashboard hosting or authentication.

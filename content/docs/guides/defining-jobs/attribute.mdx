@@ -27,7 +27,7 @@ public class ReportJobs
 |-----------|------|---------|-------------|
 | `functionName` | `string` | required | Unique name — must match `Function` on scheduled entities |
 | `cronExpression` | `string` | `null` | Cron schedule — auto-seeds a `CronTickerEntity` on startup |
-| `taskPriority` | `TickerTaskPriority` | `Normal` | Execution priority (see [Priorities](/docs/guides/defining-jobs/priorities)) |
+| `taskPriority` | `TickerTaskPriority` | `Normal` | Execution priority (see [Priorities](/docs/legacy/guides/defining-jobs/priorities)) |
 | `maxConcurrency` | `int` | `0` (unlimited) | Max parallel instances of this function |
 
 ```csharp
@@ -53,4 +53,4 @@ public async Task SendInvoice(
 }
 ```
 
-Payloads are serialized with `TickerHelper.CreateTickerRequest<T>()` when scheduling. See [Configuration — Serialization](/docs/guides/configuration#serialization).
+Payloads are serialized with `TickerHelper.CreateTickerRequest<T>()` when scheduling. See [Configuration — Serialization](/docs/legacy/guides/configuration#serialization).

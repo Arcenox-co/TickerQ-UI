@@ -38,43 +38,45 @@ function TabIcon({
 const tabs: LayoutTab[] = [
   {
     title: 'TickerQ (Core)',
-    url: '/docs',
+    url: '/docs/legacy',
+    // More specific package tabs appear later and take precedence on their pages.
+    urls: new Set(documentationSources.legacy.getPages().map(page => page.url)),
     icon: <TabIcon icon={Cpu} color="var(--core-color)" />,
     props: { style: { '--tab-color': 'var(--core-color)' } as React.CSSProperties },
   },
   {
     title: 'TickerQ.Dashboard',
-    url: '/docs/dashboard',
+    url: '/docs/legacy/dashboard',
     icon: <TabIcon icon={ViewGrid} color="var(--dashboard-color)" />,
     props: { style: { '--tab-color': 'var(--dashboard-color)' } as React.CSSProperties },
   },
   {
     title: 'TickerQ.EntityFrameworkCore',
-    url: '/docs/entity-framework',
+    url: '/docs/legacy/entity-framework',
     icon: <TabIcon icon={Database} color="var(--entity-framework-color)" />,
     props: { style: { '--tab-color': 'var(--entity-framework-color)' } as React.CSSProperties },
   },
   {
     title: 'TickerQ.Redis',
-    url: '/docs/redis',
+    url: '/docs/legacy/redis',
     icon: <TabIcon icon={Server} color="var(--redis-color)" />,
     props: { style: { '--tab-color': 'var(--redis-color)' } as React.CSSProperties },
   },
   {
     title: 'TickerQ.OpenTelemetry',
-    url: '/docs/opentelemetry',
+    url: '/docs/legacy/opentelemetry',
     icon: <TabIcon icon={Activity} color="var(--opentelemetry-color)" />,
     props: { style: { '--tab-color': 'var(--opentelemetry-color)' } as React.CSSProperties },
   },
   {
     title: 'API Reference',
-    url: '/docs/api-reference',
+    url: '/docs/legacy/api-reference',
     icon: <TabIcon icon={Book} color="var(--api-reference-color)" />,
     props: { style: { '--tab-color': 'var(--api-reference-color)' } as React.CSSProperties },
   },
   {
     title: 'Examples',
-    url: '/docs/examples',
+    url: '/docs/legacy/examples',
     icon: <TabIcon icon={Flask} color="var(--examples-color)" />,
     props: { style: { '--tab-color': 'var(--examples-color)' } as React.CSSProperties },
   },
@@ -82,11 +84,10 @@ const tabs: LayoutTab[] = [
 
 export default async function Layout({ children, params }: LayoutProps<'/docs/[[...slug]]'>) {
   const { slug = [] } = await params;
-  const { source, version } = getDocumentation(slug);
-  const path = `/docs${slug.length ? `/${slug.join('/')}` : ''}`;
+  const { source, version, slugs } = getDocumentation(slug);
   const destinations = {
-    '5.x': versionDestination(path, '5.x', documentationSources['5.x'].getPages().map(page => page.url)),
-    legacy: versionDestination(path, 'legacy', documentationSources.legacy.getPages().map(page => page.url)),
+    '5.x': versionDestination(slugs, '5.x', documentationSources['5.x'].getPages().map(page => page.url)),
+    legacy: versionDestination(slugs, 'legacy', documentationSources.legacy.getPages().map(page => page.url)),
   };
   // Commercial docs use one task-oriented tree; legacy keeps its package tabs.
   const versionTabs = version === 'legacy' ? tabs : false;

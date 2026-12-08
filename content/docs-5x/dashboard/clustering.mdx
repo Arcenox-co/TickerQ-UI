@@ -45,7 +45,7 @@ Inactive node records and completed command records are pruned after approximate
 
 With direct SDK workers enabled, the Nodes page also lists registered Node.js, .NET, and Python workers and their functions. A worker opens its stream to one Core replica. A peer can acquire a scheduled job and relay it to that connection. Disconnected registrations remain visible until replaced or Core restarts. Job details retain the durable dispatch history.
 
-Use a distinct `NodeIdentifier` for each Core that participates in SDK peer routing. The peer address is a direct gRPC endpoint, configured separately from `AdvertisedDashboardUrl`. See [operating SDK workers](/docs/5.x/guides/worker-operations) for the two-replica setup and recovery procedure.
+Use a distinct `NodeIdentifier` for each Core that participates in SDK peer routing. The peer address is a direct gRPC endpoint, configured separately from `AdvertisedDashboardUrl`. See [operating SDK workers](/docs/guides/worker-operations) for the two-replica setup and recovery procedure.
 
 ## Cross-node cancellation
 
@@ -60,7 +60,7 @@ Delivery normally takes up to one second. Cancellation remains cooperative: the 
 
 The built-in EF Core, MongoDB, and Redis providers support separate-process discovery and control. In-memory discovery is limited to hosts sharing the same process state. Custom providers can implement `ITickerQClusterControlStore`; otherwise ordinary scheduling still works, but Nodes and cross-node cancellation are unavailable.
 
-EF Core requires `TickerQNodes` and `TickerQControlCommands` in the application-owned migration. See the [storage upgrade guide](/docs/5.x/guides/storage-upgrade#add-node-discovery-and-control-tables).
+EF Core requires `TickerQNodes` and `TickerQControlCommands` in the application-owned migration. See the [storage upgrade guide](/docs/guides/storage-upgrade#add-node-discovery-and-control-tables).
 
 ## Scheduler clustering versus dashboard live updates
 
@@ -71,7 +71,7 @@ The operational provider coordinates job ownership, node discovery, and cross-no
 | Operational store | Job state, ownership, node heartbeats, and control commands | Use one supported store and application namespace across the intended replicas |
 | SignalR | Browser hints that refresh dashboard data | Configure a backplane for immediate delivery across dashboard replicas |
 
-Without a SignalR backplane, scheduling and cancellation still use the shared operational store correctly. A browser connected to another replica can receive a live hint late and is repaired by the bounded consistency refresh. Configure Redis or Azure SignalR through [`ConfigureSignalR(...)`](/docs/5.x/dashboard#signalr-in-multi-replica-deployments) when immediate cluster-wide dashboard updates matter.
+Without a SignalR backplane, scheduling and cancellation still use the shared operational store correctly. A browser connected to another replica can receive a live hint late and is repaired by the bounded consistency refresh. Configure Redis or Azure SignalR through [`ConfigureSignalR(...)`](/docs/dashboard#signalr-in-multi-replica-deployments) when immediate cluster-wide dashboard updates matter.
 
 ## Show the deployment environment
 

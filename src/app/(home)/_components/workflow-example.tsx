@@ -62,7 +62,7 @@ export function WorkflowExample() {
       </div>
       <div className="mt-5 flex flex-wrap items-center justify-between gap-3 text-sm">
         <p className="text-fd-muted-foreground">You can run these same three steps as C# jobs in one .NET app.</p>
-        <Link href="/docs/5.x/guides/recurring-chains" className="inline-flex items-center gap-1.5 font-medium text-teal-700 hover:underline dark:text-teal-400">Build your first workflow <ArrowRight className="size-4" aria-hidden /></Link>
+        <Link href="/docs/guides/recurring-chains" className="inline-flex items-center gap-1.5 font-medium text-teal-700 hover:underline dark:text-teal-400">Build your first workflow <ArrowRight className="size-4" aria-hidden /></Link>
       </div>
     </section>
   );
