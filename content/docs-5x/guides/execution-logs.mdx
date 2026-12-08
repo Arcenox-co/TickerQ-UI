@@ -60,7 +60,7 @@ edits, and bulk maintenance operations need not have a complete lifecycle trail.
 Custom providers using the legacy unacknowledged cron-update contract cannot emit a
 verified terminal entry; the dashboard can still show their saved failure reason.
 
-Progress logging does not replace the durable progress fields used by execution tables and chain cards. Both are generation-fenced, but log tails have their own memory/database retention and truncation limits. See [progress, retries, and test runs](/docs/5.x/guides/progress-retries-testing).
+Progress logging does not replace the durable progress fields used by execution tables and chain cards. Both are generation-fenced, but log tails have their own memory/database retention and truncation limits. See [progress, retries, and test runs](/docs/guides/progress-retries-testing).
 
 New compressed tails retain lifecycle metadata. Existing version-1 tails remain
 readable; this change does not require an additional database schema migration.

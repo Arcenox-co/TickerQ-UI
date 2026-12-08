@@ -3,18 +3,18 @@ import Link from 'next/link';
 
 const groups = [
   { title: 'Documentation', links: [
-    ['.NET quick start', '/docs/5.x/getting-started/quick-start'],
-    ['Workflow guides', '/docs/5.x/guides/job-chaining'],
-    ['Dashboard tour', '/docs/5.x/dashboard/tour'],
-    ['All guides', '/docs/5.x'],
-    ['Legacy docs', '/docs'],
+    ['.NET quick start', '/docs/getting-started/quick-start'],
+    ['Workflow guides', '/docs/guides/job-chaining'],
+    ['Dashboard tour', '/docs/dashboard/tour'],
+    ['All guides', '/docs'],
+    ['Legacy docs', '/docs/legacy'],
   ] },
   { title: 'Workers and scripts', links: [
-    ['.NET SDK', '/docs/5.x/workers/dotnet'],
-    ['Node.js SDK', '/docs/5.x/workers/nodejs'],
-    ['Python SDK', '/docs/5.x/workers/python'],
-    ['Dashboard scripting', '/docs/5.x/guides/scripting'],
-    ['Worker operations', '/docs/5.x/guides/worker-operations'],
+    ['.NET SDK', '/docs/workers/dotnet'],
+    ['Node.js SDK', '/docs/workers/nodejs'],
+    ['Python SDK', '/docs/workers/python'],
+    ['Dashboard scripting', '/docs/guides/scripting'],
+    ['Worker operations', '/docs/guides/worker-operations'],
   ] },
   { title: 'Project', links: [
     ['GitHub', 'https://github.com/Arcenox-co/TickerQ'],
@@ -48,7 +48,7 @@ export function SiteFooter() {
         </div>
         <div className="mt-8 flex flex-wrap justify-between gap-2 border-t border-fd-border pt-5 text-sm text-fd-muted-foreground">
           <p>© {new Date().getFullYear()} Arcenox</p>
-          <Link href="/docs/5.x/getting-started/licensing" className="underline underline-offset-4 hover:text-fd-foreground">Licensing and eligibility</Link>
+          <Link href="/docs/getting-started/licensing" className="underline underline-offset-4 hover:text-fd-foreground">Licensing and eligibility</Link>
         </div>
       </div>
     </footer>

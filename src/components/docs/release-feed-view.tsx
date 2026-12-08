@@ -58,7 +58,7 @@ export function ReleaseFeedView({ feed }: { feed: ReleaseFeedData }) {
           <a href={releasesUrl} className="inline-flex items-center gap-1.5 text-sm font-medium text-fd-primary hover:underline">{feed.status === 'ready' && feed.hasMore ? 'More releases on GitHub' : 'All releases on GitHub'} <ArrowUpRight className="size-4" aria-hidden /></a>
         </div>
       )}
-      <p className="mt-6 text-xs leading-5 text-fd-muted-foreground">Looking for an earlier version? Browse the <Link href="/docs/releases" className="underline underline-offset-4 hover:text-fd-foreground">legacy release notes</Link>.</p>
+      <p className="mt-6 text-xs leading-5 text-fd-muted-foreground">Looking for an earlier version? Browse the <Link href="/docs/legacy/releases" className="underline underline-offset-4 hover:text-fd-foreground">legacy release notes</Link>.</p>
     </div>
   );
 }

@@ -12,7 +12,7 @@ The upgrade is additive, but it is not schema-optional. Install the required sch
 
 | Situation | Read first |
 | --- | --- |
-| Starting with an empty store | [Provider setup](/docs/5.x/getting-started/installation) and [application identity](/docs/5.x/guides/configuration); legacy adoption is unnecessary |
+| Starting with an empty store | [Provider setup](/docs/getting-started/installation) and [application identity](/docs/guides/configuration); legacy adoption is unnecessary |
 | Upgrading an existing durable store | [Rollout sequence](#recommended-rollout), then your provider below |
 | Upgrading an EF Core store to x.6.0 | [Required tables for promises, workers, and scripts](#add-sdk-worker-and-script-storage) |
 | Enabling schedule policies or late-start rules | [Schedule policy storage](#add-schedule-policy-storage) |
@@ -27,16 +27,16 @@ If your app owns its EF Core migrations, generate and apply the migration from t
 
 | Schema change | What it stores |
 | --- | --- |
-| `TickerQPromises` | One row per promise, including settings, dismissals, lease, and recent findings. See [Promises storage](/docs/5.x/guides/promises#storage). |
+| `TickerQPromises` | One row per promise, including settings, dismissals, lease, and recent findings. See [Promises storage](/docs/guides/promises#storage). |
 | `TickerQWorkerRuns` | Per-dispatch request snapshots and worker run history, including uncertain outcomes and reconciliation |
 | `CronTickerOccurrences.RequestOverride` | Nullable request bytes for an individual rerun. Existing occurrences continue to inherit their cron definition’s request. |
 | `TickerQScripts` | Script drafts, published versions, and shared JavaScript libraries |
 
-If your application maps TickerQ entities by hand, include `TickerQScriptConfigurations` in your EF model when enabling scripting. Redis and MongoDB use their native storage for scripts and worker run history. See [worker operations](/docs/5.x/guides/worker-operations) and [dashboard scripting](/docs/5.x/guides/scripting) for runtime configuration.
+If your application maps TickerQ entities by hand, include `TickerQScriptConfigurations` in your EF model when enabling scripting. Redis and MongoDB use their native storage for scripts and worker run history. See [worker operations](/docs/guides/worker-operations) and [dashboard scripting](/docs/guides/scripting) for runtime configuration.
 
 ## Add schedule policy storage
 
-[Schedule policies](/docs/5.x/guides/schedule-policies/business-calendars) add durable calendar definitions and
+[Schedule policies](/docs/guides/schedule-policies/business-calendars) add durable calendar definitions and
 scheduling evidence. The current model includes them even when no policy is configured, so enabling
 policies later does not change TickerQ registration. An existing relational database still needs an
 application-owned migration before an upgraded binary starts.
@@ -96,7 +96,7 @@ CronSchedule.From("*/5 * * * *")
 ```
 
 Add `CatchUp(CronCatchUpMode.RunLatest)` only when the latest slot missed during downtime should also
-run. See [late-start and cron catch-up](/docs/5.x/guides/reliability#late-start-and-cron-catch-up).
+run. See [late-start and cron catch-up](/docs/guides/reliability#late-start-and-cron-catch-up).
 
 ## Guarantees and boundaries
 
@@ -122,7 +122,7 @@ The upgrade is designed around these invariants:
 > compatibility shim that can make an unaware old process respect the new gate. After the fleet has
 > adopted the protocol, later rollouts use the durable epoch/checkpoint boundary. TickerQ advances the
 > epoch automatically for every deployment whose startup inputs differ; see
-> [reconciliation epoch](/docs/5.x/guides/configuration#reconciliation-epoch).
+> [reconciliation epoch](/docs/guides/configuration#reconciliation-epoch).
 
 1. Back up the durable store and record the currently deployed application migration.
 2. Stop schema changes from older releases while the migration is being installed.
@@ -140,7 +140,7 @@ When a restart finds its own startup fingerprint already `Activated`, TickerQ op
 local gate and skips all fenced startup mutations. A claim atomically moves the store back to
 `Activating`, reruns reconciliation under the new fence, and publishes the new epoch as `Activated`
 before any local scheduler, retention loop, or Redis heartbeat proceeds. With a
-[manual epoch](/docs/5.x/guides/configuration#manual-epochs), never reuse an epoch for changed inputs.
+[manual epoch](/docs/guides/configuration#manual-epochs), never reuse an epoch for changed inputs.
 
 Retirement grace does not apply to a code-defined cron whose current request contract requires a payload but whose seed has no payload. An upgraded node retires that blocked definition immediately and quarantines its unleased pending occurrences as durable `Skipped` evidence while removing them from runnable indexes. Before rollout, inventory code-defined crons on required-payload functions and explicitly migrate or remove those schedules.
 
@@ -243,13 +243,13 @@ On SQL Server, the unique nullable `SeedKey` index must exclude null rows. SQLit
 
 The Nodes dashboard and cross-node cooperative cancellation require `TickerQNodes` and `TickerQControlCommands`. Generate both from the current model and apply the migration before an upgraded replica starts. They store instance identity, scheduler counters, optional dashboard URLs, and short-lived control commands; they do not contain requests or results.
 
-Keep both tables partitioned by `ApplicationNamespaceKey`. Do not make `NodeIdentifier` unique: several replicas may share a logical role, while `NodeKey` identifies one process. Read [nodes and cluster operations](/docs/5.x/dashboard/clustering).
+Keep both tables partitioned by `ApplicationNamespaceKey`. Do not make `NodeIdentifier` unique: several replicas may share a logical role, while `NodeKey` identifies one process. Read [nodes and cluster operations](/docs/dashboard/clustering).
 
 ### Add saved templates and drafts
 
 `TickerQDefinitions` stores reusable chain configurations and non-executable time drafts. It contains no execution state, locks, logs, or results. Draft activation uses an optimistic version and durable activation claim so two dashboard nodes cannot publish the same draft twice.
 
-Template names are unique within an application namespace and scheduler target. The model stores a normalized, hashed `NameKey` and enforces it with `UX_TickerQDefinitions_Name`. Do not model Draft as a `TickerStatus`: drafts stay outside `TimeTickers` until activation. Read [drafts and templates](/docs/5.x/dashboard/saved-work).
+Template names are unique within an application namespace and scheduler target. The model stores a normalized, hashed `NameKey` and enforces it with `UX_TickerQDefinitions_Name`. Do not model Draft as a `TickerStatus`: drafts stay outside `TimeTickers` until activation. Read [drafts and templates](/docs/dashboard/saved-work).
 
 ### Add AI assistant investigation history
 
@@ -257,7 +257,7 @@ The current EF model always maps five assistant tables. `AddAssistantHistory()` 
 
 `AssistantInvestigationLeases` coordinates one renewable model call per evidence fingerprint. `AssistantInvestigationBudgets` records the rolling namespace-wide hourly call allowance. Neither coordination table stores prompts, source excerpts, logs, or model responses.
 
-The unique namespace/execution index on investigations is required. Apply all five tables before enabling assistant history or automatic investigations; startup rejects automatic mode when its durable investigation store or coordinator is unavailable. Creating these tables does not enable AI or background provider calls by itself. Read [AI assistant](/docs/5.x/dashboard/ai-assistant#automatic-investigations).
+The unique namespace/execution index on investigations is required. Apply all five tables before enabling assistant history or automatic investigations; startup rejects automatic mode when its durable investigation store or coordinator is unavailable. Creating these tables does not enable AI or background provider calls by itself. Read [AI assistant](/docs/dashboard/ai-assistant#automatic-investigations).
 
 ### Result payload column and database-specific model
 
@@ -270,7 +270,7 @@ A few databases get model adjustments from TickerQ. Review them in the generated
 | Oracle | A virtual `SeedKeyScope` column on `CronTickers`, and `UX_CronTickers_SeedKey` over `(SeedKeyScope, SeedKey)` |
 | MySQL, MariaDB | `IX_AssistantInvestigation_Namespace_OccurredAt` over `(ApplicationNamespace, OccurredAt)` replaces the investigation index that exceeds InnoDB's key limit |
 
-See [supported databases](/docs/5.x/entity-framework#supported-databases) for the reasons and for CockroachDB's migration settings.
+See [supported databases](/docs/entity-framework#supported-databases) for the reasons and for CockroachDB's migration settings.
 
 ### Startup and data repair
 
@@ -333,7 +333,7 @@ services.AddTickerQ(options =>
 
 The value is persisted in `SeedOwnerNamespace`; use the same value on every node of one application and a different value for every independently deployed application sharing the store. Do not derive it from a host name, replica ID, deployment slot, or other value that changes between restarts. A definition's stable ID defaults to its function name, so its resulting `SeedKey` and deterministic ID remain stable across expression and request-contract changes.
 
-Scheduler hosts must configure `UseApplicationNamespace(...)`; startup fails closed when it is omitted. Dashboard/manager-only processes that disable scheduler background services do not participate in activation. Keep the namespace stable for the lifetime of the application. The reconciliation epoch is managed automatically; see [reconciliation epoch](/docs/5.x/guides/configuration#reconciliation-epoch).
+Scheduler hosts must configure `UseApplicationNamespace(...)`; startup fails closed when it is omitted. Dashboard/manager-only processes that disable scheduler background services do not participate in activation. Keep the namespace stable for the lifetime of the application. The reconciliation epoch is managed automatically; see [reconciliation epoch](/docs/guides/configuration#reconciliation-epoch).
 
 On the first reconciliation, exactly one legacy code-owned row for a definition may be adopted in place when it has no owner and no `SeedKey`, which is how 10.x releases stored seeded crons. Adoption writes the bounded seed key while preserving the row's primary key and occurrence references. **Unclaimed legacy rows are not adopted automatically.** Reconciliation fails closed before writes when no explicit owner is configured, candidates are duplicated, the local manifest has multiple possible definitions for that function, or another namespaced owner already conflicts. Resolve ownership explicitly before retrying; do not delete historical rows merely to bypass the diagnostic.
 
@@ -384,7 +384,7 @@ The following survive retirement and expression/contract changes:
 - terminal occurrences;
 - persisted results and historical snapshots.
 
-The default grace is **24 hours**. It is evaluated during reconciliation. Every scheduler checks for retirements whose grace has ended every five minutes; when it finds one, it claims a new epoch with the same startup inputs and reconciles, and the other replicas follow within seconds. No deploy is needed. With a [manual epoch](/docs/5.x/guides/configuration#manual-epochs), retirement completes at the next reconciliation after the grace instead.
+The default grace is **24 hours**. It is evaluated during reconciliation. Every scheduler checks for retirements whose grace has ended every five minutes; when it finds one, it claims a new epoch with the same startup inputs and reconciles, and the other replicas follow within seconds. No deploy is needed. With a [manual epoch](/docs/guides/configuration#manual-epochs), retirement completes at the next reconciliation after the grace instead.
 
 Set the grace period longer than the longest expected rolling deployment. Immediate finalization is suitable only for an explicitly controlled single-node or fully quiesced deployment.
 

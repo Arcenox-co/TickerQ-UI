@@ -1,5 +1,6 @@
 ---
 title: Installation
+longTitle: "Install Entity Framework Core storage for TickerQ"
 description: Install and register EF Core persistence for TickerQ.
 ---
 
@@ -25,7 +26,7 @@ builder.Services.AddTickerQ(opt =>
 });
 ```
 
-This uses a **dedicated** `TickerQDbContext` with its own connection. For sharing your app's existing DbContext, see [DbContext Setup](/docs/entity-framework/dbcontext).
+This uses a **dedicated** `TickerQDbContext` with its own connection. For sharing your app's existing DbContext, see [DbContext Setup](/docs/legacy/entity-framework/dbcontext).
 
 ## Options
 

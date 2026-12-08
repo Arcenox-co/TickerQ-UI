@@ -1,5 +1,6 @@
 ---
 title: "Cron tickers"
+longTitle: "Schedule recurring jobs with cron in ASP.NET Core"
 description: "Seed recurring schedules from code or manage them dynamically."
 ---
 
@@ -68,7 +69,7 @@ options.SeedCronTickers((crons, services) =>
 ### Seed with the chain builder
 
 `Add("Function", "<cron>")` seeds a plain cron. For anything more, pass the same builder that
-[`AddChainAsync`](/docs/5.x/guides/recurring-chains) uses. A single `StartWith(...)` is a plain cron;
+[`AddChainAsync`](/docs/guides/recurring-chains) uses. A single `StartWith(...)` is a plain cron;
 `Then`, `ThenMany`, and the outcome steps make it a recurring chain:
 
 ```csharp
@@ -99,10 +100,10 @@ options.SeedCronTickers(crons => crons
 | Need | Builder call |
 | --- | --- |
 | Time zone | `InTimeZone("Europe/Berlin")`; without it, the scheduler time zone applies |
-| [Schedule policy](/docs/5.x/guides/schedule-policies/business-calendars) | `UsingPolicy("Business hours")` |
+| [Schedule policy](/docs/guides/schedule-policies/business-calendars) | `UsingPolicy("Business hours")` |
 | Request payload | `StartWith("Function", request)` or `StartWith<TFunction, TRequest>(request)` |
 | Retries and timeout | The step options: `Retries`, `RetryIntervals`, `TimeoutSeconds`, `OnStale` |
-| Late starts and catch-up | `WhenMissed(...)` and `CatchUp(...)`; see [late starts](/docs/5.x/guides/schedule-policies/late-starts) |
+| Late starts and catch-up | `WhenMissed(...)` and `CatchUp(...)`; see [late starts](/docs/guides/schedule-policies/late-starts) |
 | Overlap | `SkipIfAlreadyRunning()` |
 | Description | `WithDescription("...")` |
 | Created disabled | `Enabled(false)` |
@@ -115,7 +116,7 @@ one function on several schedules, as the month-end entry above does.
 
 Seeded crons are reconciled as one list when a deployment changes them. TickerQ fingerprints the
 declarations, so the first host of a deployment with changed seeds reconciles, while restarts and
-other replicas skip seeding. See [reconciliation epoch](/docs/5.x/guides/configuration#reconciliation-epoch).
+other replicas skip seeding. See [reconciliation epoch](/docs/guides/configuration#reconciliation-epoch).
 
 - Each cron is stored once per key. A unique index on the application namespace and key prevents a
   second row, even when many replicas start together.
@@ -185,18 +186,18 @@ if (!result.IsSucceeded)
     throw result.Exception;
 ```
 
-`UpdateAsync` changes an existing definition. `StageAsync` creates a new schedule as part of an [EF transaction](/docs/5.x/entity-framework/transactional-scheduling).
+`UpdateAsync` changes an existing definition. `StageAsync` creates a new schedule as part of an [EF transaction](/docs/entity-framework/transactional-scheduling).
 
 ## Control a schedule
 
 - `SetEnabledAsync(cronId, false)` pauses future scheduling; it does not stop a running occurrence or its published chain.
 - `RunNowAsync(cronId)` creates a new manual occurrence without changing the expression or its next scheduled slot.
 - `RerunOccurrenceAsync(occurrenceId)` revives an existing occurrence in place. A standalone occurrence keeps its ID; a recurring chain retries its existing durable graph.
-- `RequestCancellationAsync(occurrenceId)` signals the running occurrence on the current host or sends a cancellation command to the node that owns it. Pass the occurrence ID, not the cron definition ID. See [cross-node cancellation](/docs/5.x/dashboard/clustering#cross-node-cancellation).
+- `RequestCancellationAsync(occurrenceId)` signals the running occurrence on the current host or sends a cancellation command to the node that owns it. Pass the occurrence ID, not the cron definition ID. See [cross-node cancellation](/docs/dashboard/clustering#cross-node-cancellation).
 
 `RunNowAsync` and `RerunOccurrenceAsync` dispatch from the calling host. They fail when that host's scheduler is not running and licensed, for example on a host configured with `DisableBackgroundServices()`.
 
-For a sequence of jobs on each run, add a [recurring chain template](/docs/5.x/guides/recurring-chains). For overlap rules and their host/cluster boundaries, see [cron overlap](/docs/5.x/guides/cron-overlap).
+For a sequence of jobs on each run, add a [recurring chain template](/docs/guides/recurring-chains). For overlap rules and their host/cluster boundaries, see [cron overlap](/docs/guides/cron-overlap).
 
 Each definition's `TimeZoneId` interprets its cron expression. Set it with `CronSchedule.InTimeZone(...)`, the recurring-chain builder's `InTimeZone(...)`, or the entity property; when it is null, the scheduler time zone applies. A seeded cron sets it with `InTimeZone(...)` on the builder. Changing the dashboard's display time zone only changes how timestamps are displayed.
 
@@ -222,8 +223,8 @@ slot missed while no scheduler was available, provided that slot is still inside
 `SkipAfter` window. The default catch-up mode is `Skip`.
 
 These settings also belong on the root of a recurring-chain builder. Read
-[business calendars](/docs/5.x/guides/schedule-policies/business-calendars) and [late starts and catch-up](/docs/5.x/guides/schedule-policies/late-starts) for the complete behavior and
-[runtime reliability](/docs/5.x/guides/reliability#late-start-and-cron-catch-up) for failure and
+[business calendars](/docs/guides/schedule-policies/business-calendars) and [late starts and catch-up](/docs/guides/schedule-policies/late-starts) for the complete behavior and
+[runtime reliability](/docs/guides/reliability#late-start-and-cron-catch-up) for failure and
 recovery boundaries.
 
 ## Choose code or a dynamic definition
@@ -233,5 +234,5 @@ Use `SeedCronTickers` for a schedule owned by the deployed application. Use the 
 A cron expression schedules future occurrences; it is not an unlimited backlog of every calendar
 slot missed during downtime. Recovery handles existing overdue occurrences. `RunLatest` is an
 explicit, bounded exception that creates only the newest qualifying missed slot. See
-[runtime reliability](/docs/5.x/guides/reliability#late-start-and-cron-catch-up) and
-[application identity](/docs/5.x/guides/configuration) before running multiple replicas.
+[runtime reliability](/docs/guides/reliability#late-start-and-cron-catch-up) and
+[application identity](/docs/guides/configuration) before running multiple replicas.

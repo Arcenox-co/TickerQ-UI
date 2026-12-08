@@ -2,12 +2,12 @@ import Link from 'next/link';
 import { BellRing, CalendarClock, GitBranch, GitCommitHorizontal, Network, RefreshCw } from 'lucide-react';
 
 const topics = [
-  { icon: GitBranch, title: 'Branch and join', text: 'Split a chain into parallel branches and choose what runs after they finish, fail, or cancel.', href: '/docs/5.x/guides/job-chaining' },
-  { icon: GitCommitHorizontal, title: 'Commit jobs with business data', text: 'Stage a job in the same EF Core transaction as the order or payment that triggered it.', href: '/docs/5.x/entity-framework/transactional-scheduling' },
-  { icon: CalendarClock, title: 'Apply business calendars', text: 'Reuse working hours, holidays, and maintenance windows across one-time and recurring schedules.', href: '/docs/5.x/guides/schedule-policies/business-calendars' },
-  { icon: Network, title: 'Operate SDK workers', text: 'Assign worker credentials and scheduling permissions, route work across replicas, and inspect the logs for a run.', href: '/docs/5.x/guides/worker-operations' },
-  { icon: RefreshCw, title: 'Find work that never ran', text: 'Declare which records need a successful job by a deadline. Promises flag missed work so an operator can review and fix it.', href: '/docs/5.x/guides/promises' },
-  { icon: BellRing, title: 'Monitor deadlines and recovery', text: 'Use TickerQ.Integrations to send missed deadlines, failures, and recovery updates to Slack, Teams, or a webhook.', href: '/docs/5.x/integrations/monitoring' },
+  { icon: GitBranch, title: 'Branch and join', text: 'Split a chain into parallel branches and choose what runs after they finish, fail, or cancel.', href: '/docs/guides/job-chaining' },
+  { icon: GitCommitHorizontal, title: 'Commit jobs with business data', text: 'Stage a job in the same EF Core transaction as the order or payment that triggered it.', href: '/docs/entity-framework/transactional-scheduling' },
+  { icon: CalendarClock, title: 'Apply business calendars', text: 'Reuse working hours, holidays, and maintenance windows across one-time and recurring schedules.', href: '/docs/guides/schedule-policies/business-calendars' },
+  { icon: Network, title: 'Operate SDK workers', text: 'Assign worker credentials and scheduling permissions, route work across replicas, and inspect the logs for a run.', href: '/docs/guides/worker-operations' },
+  { icon: RefreshCw, title: 'Find work that never ran', text: 'Declare which records need a successful job by a deadline. Promises flag missed work so an operator can review and fix it.', href: '/docs/guides/promises' },
+  { icon: BellRing, title: 'Monitor deadlines and recovery', text: 'Use TickerQ.Integrations to send missed deadlines, failures, and recovery updates to Slack, Teams, or a webhook.', href: '/docs/integrations/monitoring' },
 ];
 
 export function HomeCapabilities() {

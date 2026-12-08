@@ -7,9 +7,9 @@ Use [tickerq-sdk](https://pypi.org/project/tickerq-sdk/) to run an async functio
 
 ## Before you start
 
-Use Python 3.10 or later and a running TickerQ Core scheduler with SDK workers enabled. For a local walkthrough, [start the sample scheduler](/docs/5.x/guides/sdk-workers#start-the-sample-scheduler). Its dashboard is at `http://localhost:5340/tickerq/dashboard` and its worker endpoint is `http://localhost:5341`.
+Use Python 3.10 or later and a running TickerQ Core scheduler with SDK workers enabled. For a local walkthrough, [start the sample scheduler](/docs/guides/sdk-workers#start-the-sample-scheduler). Its dashboard is at `http://localhost:5340/tickerq/dashboard` and its worker endpoint is `http://localhost:5341`.
 
-In the worker terminal, export `TICKERQ_GRPC_URL` with the scheduler’s HTTP/2 endpoint and `TICKERQ_NODE_KEY` with the same secret you configured in Core. The sample accepts the worker name `reports`. On your own host, authorize that name with a [worker credential](/docs/5.x/guides/worker-operations).
+In the worker terminal, export `TICKERQ_GRPC_URL` with the scheduler’s HTTP/2 endpoint and `TICKERQ_NODE_KEY` with the same secret you configured in Core. The sample accepts the worker name `reports`. On your own host, authorize that name with a [worker credential](/docs/guides/worker-operations).
 
 For the local sample, set the endpoint in that terminal.
 
@@ -61,4 +61,4 @@ python worker.py
 
 Under **Cluster nodes**, look for `reports`. In **Time Tickers**, create a job, select `Billing.Report` under that worker, and schedule it for now with `{"name":"TickerQ"}`. The completed execution should show the result `"Report for TickerQ"` and the log entry `Preparing report for TickerQ`.
 
-To submit jobs from Python code, follow [Schedule from an SDK](/docs/5.x/guides/worker-operations#schedule-from-an-sdk).
+To submit jobs from Python code, follow [Schedule from an SDK](/docs/guides/worker-operations#schedule-from-an-sdk).

@@ -6,28 +6,29 @@ The Next.js / Fumadocs application for [tickerq.net](https://tickerq.net).
 
 | Line | Source | URL |
 | --- | --- | --- |
-| **5.x · Commercial** | `content/docs-5x` | `/docs/5.x` |
-| **Legacy · Open-source releases** | `content/docs` | `/docs` |
+| **Current (5.x) · Commercial** | `content/docs-5x` | `/docs` |
+| **Legacy · Open-source releases** | `content/docs` | `/docs/legacy` |
 
-5.x is the functional line shared by `10.5.x`, `9.5.x`, and `8.5.x` NuGet packages. Community, Evaluation, and paid subscriptions share its technical docs. Package availability and preview status remain release-specific.
+5.x names the current documentation series. See [package versions by .NET target](https://tickerq.net/docs/getting-started/installation#select-a-version). Community, Evaluation, and paid subscriptions share its technical docs. Package availability and preview status remain release-specific.
 
-Keep legacy files and URLs intact. Add commercial pages to `content/docs-5x` and its `meta.json` navigation. Commercial navigation begins with **Guide**, **What is TickerQ?**, and **Changelog**, followed by one task-oriented tree: Getting started, Jobs and workflows, Storage, Dashboard, Operations, and Integrations. The `(jobs)`, `(storage)`, and `(operations)` folders contain navigation metadata referencing existing pages; they do not move those pages or change their URLs. Keep every commercial page reachable exactly once. Links between commercial guides should stay under `/docs/5.x`. A version switch preserves the page when the other version has the same path, otherwise it opens that version's introduction.
+Unversioned article URLs serve the current collection. Old unversioned URLs for archive-only topics redirect to the matching legacy page. Explicit `/docs/5.x/...` links select the 5.x collection and advertise its canonical page. When promoting another series, give the outgoing collection its versioned base URL and point `currentDocsVersion` and the unversioned base URL at the new collection. Add commercial pages to `content/docs-5x` and its `meta.json` navigation. Commercial navigation begins with **Guide**, **What is TickerQ?**, and **Changelog**, followed by one task-oriented tree: Getting started, Jobs and workflows, Storage, Dashboard, Operations, and Integrations. The `(jobs)`, `(storage)`, and `(operations)` folders contain navigation metadata referencing existing pages; they do not move those pages or change their URLs. Keep every commercial page reachable exactly once. Links between commercial guides should use the unversioned `/docs` paths. A version switch preserves the page when the other version has the same path, otherwise it opens that version's introduction.
 
 Search and Ask AI use separate indexes for each version. The AI conversation resets on a version switch. Invalid version selectors are rejected by the APIs. Markdown exports, social images, canonical URLs, and the sitemap include both lines.
 
 | Machine-readable endpoint | Content |
 | --- | --- |
-| `/llms.txt` | Version directory and legacy index |
-| `/llms-full.txt` | Legacy full text (existing endpoint) |
+| `/llms.txt` | Version directory and current index |
+| `/llms-full.txt` | Current full text |
+| `/llms-legacy-full.txt` | Legacy full text |
 | `/llms-5x.txt` | Commercial 5.x index |
 | `/llms-5x-full.txt` | Commercial 5.x full text |
-| `/docs/5.x/PAGE.mdx` | Markdown for a commercial page |
+| `/docs/PAGE.mdx` | Markdown for a commercial page |
 
 The initial commercial guides were checked against TickerQ `main-commercial` commit `000145760f7b59aba6814b83501fcc41a3731618`. Detailed runtime, storage, and integrations references were adapted from that checkout; keep them aligned when APIs change. Do not label an unreleased or preview package as a stable release.
 
 ## Changelog and release notes
 
-The [5.x changelog](https://tickerq.net/docs/5.x/changelog) reads published releases from [Arcenox-co/TickerQ on GitHub](https://github.com/Arcenox-co/TickerQ/releases). GitHub Releases is the source of truth: write and edit the notes there, rather than maintaining a second copy in this repository. The page is linked beside Guide and What is TickerQ? in the commercial sidebar and from the site's main navigation.
+The [5.x changelog](https://tickerq.net/docs/changelog) reads published releases from [Arcenox-co/TickerQ on GitHub](https://github.com/Arcenox-co/TickerQ/releases). GitHub Releases is the source of truth: write and edit the notes there, rather than maintaining a second copy in this repository. The page is linked beside Guide and What is TickerQ? in the commercial sidebar and from the site's main navigation.
 
 The feed accepts tags in the `8.5.<patch>`, `9.5.<patch>`, and `10.5.<patch>` package lines, with an optional `v` prefix and prerelease suffix. Draft releases do not appear. Use GitHub's prerelease setting for previews; do not label a beta as stable. Only list package versions that have actually been published. A release for one .NET target does not establish that corresponding packages for the other targets are available.
 
@@ -38,7 +39,7 @@ To prepare a release:
 3. Publish the release when it is ready. Publishing a release triggers the library's existing build, publication, and version-branch synchronization workflows. Check those workflows and verify the resulting NuGet packages; the GitHub release alone does not prove publication succeeded.
 4. Update the published notes with the exact available package versions and any corrections. Do not add anticipated releases or companion versions that have not shipped.
 
-The server caches the release feed and revalidates it hourly when traffic reaches the page. New releases and edits to existing notes therefore appear without a docs deployment after cache refresh; publication is not an immediate push to every visitor. If GitHub cannot be reached, the page provides a direct link to the releases. Legacy release documentation remains at `/docs/releases`.
+The server caches the release feed and revalidates it hourly when traffic reaches the page. New releases and edits to existing notes therefore appear without a docs deployment after cache refresh; publication is not an immediate push to every visitor. If GitHub cannot be reached, the page provides a direct link to the releases. Legacy release documentation remains at `/docs/legacy/releases`.
 
 ## Local development
 
@@ -47,7 +48,7 @@ bun install --frozen-lockfile
 bun run dev
 ```
 
-Open [localhost:3000/docs/5.x](http://localhost:3000/docs/5.x). Search and documentation rendering work without AI credentials. Ask AI needs `OPENAI_API_KEY`; `OPENAI_MODEL` optionally selects the model. Keep secrets in untracked local environment configuration.
+Open [localhost:3000/docs](http://localhost:3000/docs). Search and documentation rendering work without AI credentials. Ask AI needs `OPENAI_API_KEY`; `OPENAI_MODEL` optionally selects the model. Keep secrets in untracked local environment configuration.
 
 ## Validation
 

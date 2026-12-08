@@ -23,7 +23,7 @@ dotnet add package TickerQ --version TICKERQ_VERSION_NET10
 dotnet add package TickerQ.Dashboard --version TICKERQ_VERSION_NET10
 ```
 
-Install the [Node.js SDK](/docs/5.x/workers/nodejs) and [Python SDK](/docs/5.x/workers/python) in their worker projects using npm or pip.
+Install the [Node.js SDK](/docs/workers/nodejs) and [Python SDK](/docs/workers/python) in their worker projects using npm or pip.
 
 ## Optional packages
 
@@ -33,34 +33,34 @@ Install the [Node.js SDK](/docs/5.x/workers/nodejs) and [Python SDK](/docs/5.x/w
 | `TickerQ.MongoDB` | MongoDB operational storage |
 | `TickerQ.Caching.StackExchangeRedis` | Redis operational storage or Redis support alongside an operational provider |
 | `TickerQ.Dashboard` | Embedded web dashboard |
-| `TickerQ.RemoteExecutor` | Host the direct gRPC endpoint for [SDK workers](/docs/5.x/guides/sdk-workers) in the Core application |
-| `TickerQ.SDK` | Connect a .NET worker process to Core using its [worker identity and credential](/docs/5.x/workers/dotnet) |
-| `TickerQ.Scripting` | Run [JavaScript functions authored in the dashboard](/docs/5.x/guides/scripting) |
+| `TickerQ.RemoteExecutor` | Host the direct gRPC endpoint for [SDK workers](/docs/guides/sdk-workers) in the Core application |
+| `TickerQ.SDK` | Connect a .NET worker process to Core using its [worker identity and credential](/docs/workers/dotnet) |
+| `TickerQ.Scripting` | Run [JavaScript functions authored in the dashboard](/docs/guides/scripting) |
 | `TickerQ.Integrations` | Slack, Teams, custom webhooks, and monitoring |
-| `TickerQ.Instrumentation.OpenTelemetry` | Job execution tracing and optional metric export; see the [instrumentation guide](/docs/5.x/opentelemetry) |
+| `TickerQ.Instrumentation.OpenTelemetry` | Job execution tracing and optional metric export; see the [instrumentation guide](/docs/opentelemetry) |
 
 Choose one authoritative operational store. With no durable provider, TickerQ uses process-local in-memory storage; jobs disappear when that process exits. EF Core and MongoDB are alternatives, not two stores for the same scheduler.
 
 `TickerQ` includes its source generator in the NuGet package and depends on `TickerQ.Utilities` for shared contracts. A normal package installation does not require a separate source-generator package reference. Keep any explicitly referenced TickerQ packages on the same full version.
 
-The optional packages use the same `AddTickerQ(options => ...)` registration: `AddDashboard`, `AddOperationalStore` (EF Core or MongoDB), `AddStackExchangeRedis`, and `AddIntegrations`. Follow the selected package's guide for its exact configuration. The [Native AOT guide](/docs/5.x/guides/native-aot) describes reflection-free request metadata and the separate limitations of optional components.
+The optional packages use the same `AddTickerQ(options => ...)` registration: `AddDashboard`, `AddOperationalStore` (EF Core or MongoDB), `AddStackExchangeRedis`, and `AddIntegrations`. Follow the selected package's guide for its exact configuration. The [Native AOT guide](/docs/guides/native-aot) describes reflection-free request metadata and the separate limitations of optional components.
 
 ## Choose a store
 
 | Store | Suitable use | Main requirement |
 | --- | --- | --- |
 | In-memory | Local development and disposable work | Process-local; no restart durability or shared queue |
-| [EF Core](/docs/5.x/entity-framework) | Relational job storage, including jobs committed with business changes | Application-owned migrations and a [supported database](/docs/5.x/entity-framework#supported-databases): SQLite, SQL Server, PostgreSQL, MySQL, MariaDB, CockroachDB, YugabyteDB, or Oracle |
-| [MongoDB](/docs/5.x/mongodb) | MongoDB operational storage | Replica set or mongos for scheduler transactions |
-| [Redis](/docs/5.x/redis) | Redis as the operational store, or caching alongside EF | Standalone or primary/replica Redis for schedulers; Cluster, Sentinel, and proxy endpoints fail closed. Configure durability when Redis holds jobs |
+| [EF Core](/docs/entity-framework) | Relational job storage, including jobs committed with business changes | Application-owned migrations and a [supported database](/docs/entity-framework#supported-databases): SQLite, SQL Server, PostgreSQL, MySQL, MariaDB, CockroachDB, YugabyteDB, or Oracle |
+| [MongoDB](/docs/mongodb) | MongoDB operational storage | Replica set or mongos for scheduler transactions |
+| [Redis](/docs/redis) | Redis as the operational store, or caching alongside EF | Standalone or primary/replica Redis for schedulers; Cluster, Sentinel, and proxy endpoints fail closed. Configure durability when Redis holds jobs |
 
 EF `StageAsync` is the supported shared-business-transaction path. Do not assume an ordinary `AddAsync` joins another context's transaction or that MongoDB/Redis expose the same staging API.
 
 ## Before running
 
-1. Obtain a [license certificate](/docs/5.x/getting-started/licensing).
-2. Configure a stable [application namespace](/docs/5.x/guides/configuration).
+1. Obtain a [license certificate](/docs/getting-started/licensing).
+2. Configure a stable [application namespace](/docs/guides/configuration).
 3. Apply required database migrations before starting a persistent scheduler.
-4. Follow the [quick start](/docs/5.x/getting-started/quick-start), then add your chosen provider.
+4. Follow the [quick start](/docs/getting-started/quick-start), then add your chosen provider.
 
-If you already have TickerQ data, read the [upgrade guide](/docs/5.x/getting-started/migration) before changing package versions.
+If you already have TickerQ data, read the [upgrade guide](/docs/getting-started/migration) before changing package versions.

@@ -2,13 +2,13 @@ import { commercialDocs, docs } from 'collections/server';
 import { type InferPageType, loader } from 'fumadocs-core/source';
 import { lucideIconsPlugin } from 'fumadocs-core/source/lucide-icons';
 import { docsContentRoute, docsImageRoute, docsRoute } from './shared';
-import { docsVersions, stablePackageSummary, type DocsVersion } from './docs-versions';
+import { docsVersions, resolveDocsRoute, docsVersionFromPath, stablePackageSummary } from './docs-versions';
 import { getCommercialReleases } from './github-releases';
 import { releasesMarkdown } from './releases';
 
 // See https://fumadocs.dev/docs/headless/source-api for more info
 export const source = loader({
-  baseUrl: docsRoute,
+  baseUrl: docsVersions.legacy.baseUrl,
   source: docs.toFumadocsSource(),
   plugins: [lucideIconsPlugin()],
 });
@@ -23,12 +23,8 @@ export const documentationSources = { '5.x': commercialSource, legacy: source };
 export const allDocPages = () => Object.values(documentationSources).flatMap((item) => item.getPages());
 
 export function getDocumentation(slugs: string[] = []) {
-  const version: DocsVersion = slugs[0] === '5.x' ? '5.x' : 'legacy';
-  return {
-    version,
-    source: documentationSources[version],
-    slugs: version === '5.x' ? slugs.slice(1) : slugs,
-  };
+  const route = resolveDocsRoute(slugs);
+  return { ...route, source: documentationSources[route.version] };
 }
 
 export function getDocumentationPage(slugs: string[] = []) {
@@ -60,15 +56,15 @@ export function getPageMarkdownUrl(page: InferPageType<typeof source>) {
 
 export async function getLLMText(page: InferPageType<typeof source>) {
   let processed = await page.data.getText('processed');
-  if (page.url === '/docs/5.x/changelog') {
+  if (page.url === `${docsVersions['5.x'].baseUrl}/changelog`) {
     const notes = releasesMarkdown(await getCommercialReleases());
     processed = processed.replace(/<ReleaseFeed\s*\/>/, () => notes);
   }
 
-  const version = page.url === '/docs/5.x' || page.url.startsWith('/docs/5.x/') ? '5.x' : 'legacy';
+  const version = docsVersionFromPath(page.url);
   return `# ${page.data.title} (${page.url})
 
-Documentation: ${docsVersions[version].label}. ${version === '5.x' ? `[${stablePackageSummary}](https://tickerq.net/docs/5.x/getting-started/installation#select-a-version).` : 'Earlier releases; do not use these examples for the commercial 5.x line.'}
+Documentation: ${docsVersions[version].label}. ${version === '5.x' ? `[${stablePackageSummary}](https://tickerq.net/docs/getting-started/installation#select-a-version).` : 'Earlier releases; do not use these examples for the commercial 5.x line.'}
 
 ${processed}`;
 }

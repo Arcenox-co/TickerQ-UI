@@ -24,7 +24,7 @@ Retention runs as a scheduler background service. It is registered only when a r
 
 ## Chains and active work
 
-Ownership, active execution, and [chain deletion rules](/docs/5.x/guides/chain-deletion) still apply. `Restrict` preserves a chain while any descendant is unfinished. Completing the final child makes the chain eligible for normal checks; it does not immediately delete history.
+Ownership, active execution, and [chain deletion rules](/docs/guides/chain-deletion) still apply. `Restrict` preserves a chain while any descendant is unfinished. Completing the final child makes the chain eligible for normal checks; it does not immediately delete history.
 
 ## Bounded cleanup
 
@@ -40,8 +40,8 @@ MongoDB deletes each time chain and each cron-occurrence batch inside a transact
 
 ## Logs and monitoring
 
-[Execution log archives](/docs/5.x/guides/execution-logs) have their own retention and byte/line limits. Deleting job history is not a substitute for setting log-storage limits.
+[Execution log archives](/docs/guides/execution-logs) have their own retention and byte/line limits. Deleting job history is not a substitute for setting log-storage limits.
 
-Keep terminal rows long enough for [monitoring](/docs/5.x/integrations/monitoring) to observe them, including periods of downtime and delivery backlog. Deleting or rerunning a row before it is observed can remove the outcome that a monitor needs. Retained history and logs are operational data, not a permanent audit archive.
+Keep terminal rows long enough for [monitoring](/docs/integrations/monitoring) to observe them, including periods of downtime and delivery backlog. Deleting or rerunning a row before it is observed can remove the outcome that a monitor needs. Retained history and logs are operational data, not a permanent audit archive.
 
 The dashboard's **About → Retention** and **About → Execution logs** sections show the configured limits. Monitor actual database or Redis growth and adjust the windows to your workload.

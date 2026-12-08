@@ -44,8 +44,8 @@ provider evaluation local and deterministic; do not call remote calendar APIs fr
 `IScheduleDateProvider.IsExcluded`.
 
 Policies are stored in the application namespace. Changing a node identifier does not create a
-separate policy set. See [business calendars](/docs/5.x/guides/schedule-policies/business-calendars) for full definitions
-and [storage upgrade](/docs/5.x/guides/storage-upgrade#add-schedule-policy-storage) before deploying
+separate policy set. See [business calendars](/docs/guides/schedule-policies/business-calendars) for full definitions
+and [storage upgrade](/docs/guides/storage-upgrade#add-schedule-policy-storage) before deploying
 the new model to an existing database.
 
 ## A practical example
@@ -62,7 +62,7 @@ Replicas of one application use the **same namespace** and coordinate acquisitio
 
 The readable namespace is converted to a canonical storage identity. The built-in providers persist ownership using `ApplicationNamespaceKey` and scoped storage structures; the database key is not necessarily the literal display name. Manager calls stamp the configured runtime identity automatically. Do not manually move a stored job into another partition.
 
-TickerQ trims the namespace and applies Unicode normalization (NFC), then compares it exactly. Matching is case-sensitive: `Orders-Production` and `orders-production` are different partitions. The value must be non-empty and at most 512 UTF-8 bytes. Changing the value later points the host at a new, empty partition; existing jobs stay under the old one. See [application namespace and identity](/docs/5.x/guides/troubleshooting#application-namespace-and-identity) for common symptoms.
+TickerQ trims the namespace and applies Unicode normalization (NFC), then compares it exactly. Matching is case-sensitive: `Orders-Production` and `orders-production` are different partitions. The value must be non-empty and at most 512 UTF-8 bytes. Changing the value later points the host at a new, empty partition; existing jobs stay under the old one. See [application namespace and identity](/docs/guides/troubleshooting#application-namespace-and-identity) for common symptoms.
 
 ## Separate environments
 
@@ -105,7 +105,7 @@ The same function name can appear in different application namespaces without al
 
 `NodeIdentifier` is the readable worker label. Execution ownership also includes a process ID and unique per-process value, so two processes with the same label cannot impersonate each other's leases. Keep the application namespace stable; each running host has its own execution owner.
 
-`NodeDisplayName` supplies a friendlier dashboard label. `AdvertisedDashboardUrl` optionally gives operators a link to that node's dashboard; it is never used as a backend control endpoint. Node discovery and cross-node cancellation travel through the operational store. Read [nodes and cluster operations](/docs/5.x/dashboard/clustering).
+`NodeDisplayName` supplies a friendlier dashboard label. `AdvertisedDashboardUrl` optionally gives operators a link to that node's dashboard; it is never used as a backend control endpoint. Node discovery and cross-node cancellation travel through the operational store. Read [nodes and cluster operations](/docs/dashboard/clustering).
 
 ## Reconciliation epoch
 
@@ -149,7 +149,7 @@ store's fails closed.
 
 ## Existing data
 
-Changing the namespace does not automatically adopt old rows. Legacy ownership and first activation require an explicit rollout plan, particularly when several applications share a store. Follow the [storage upgrade reference](/docs/5.x/guides/storage-upgrade) rather than applying a catch-all adoption to a shared database.
+Changing the namespace does not automatically adopt old rows. Legacy ownership and first activation require an explicit rollout plan, particularly when several applications share a store. Follow the [storage upgrade reference](/docs/guides/storage-upgrade) rather than applying a catch-all adoption to a shared database.
 
 ## Separate producers and workers
 

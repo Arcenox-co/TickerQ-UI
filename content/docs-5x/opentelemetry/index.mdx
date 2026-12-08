@@ -3,7 +3,7 @@ title: "Tracing and metrics"
 description: "Export job traces and runtime metrics through your existing observability pipeline."
 ---
 
-Use traces to investigate one execution and metrics to follow runtime trends. Neither replaces persisted job history or [execution logs](/docs/5.x/guides/execution-logs).
+Use traces to investigate one execution and metrics to follow runtime trends. Neither replaces persisted job history or [execution logs](/docs/guides/execution-logs).
 
 ## Configure tracing
 
@@ -43,7 +43,7 @@ Core also provides `options.EnableActivitySource()`. If you already configure tr
 
 Retries are recorded as attempt/retry tags and structured logs; there is no dedicated retry activity for every attempt. Parent job IDs are included when present. TickerQ does not persist and restore the originating HTTP request's trace context across the job database, restarts, or replicas; a parent-ID tag does not guarantee one continuous distributed trace for an entire chain.
 
-Use your observability system for external uptime checks and durable alert history. In-application [monitoring](/docs/5.x/integrations/monitoring) cannot send alerts while every scheduler replica is down.
+Use your observability system for external uptime checks and durable alert history. In-application [monitoring](/docs/integrations/monitoring) cannot send alerts while every scheduler replica is down.
 
 ## Export metrics
 
@@ -84,7 +84,7 @@ The meter can be inspected locally with `dotnet-counters monitor --process-id PI
 
 Job spans include identity, function, priority, retries, parent ID when applicable, outcome, and duration. Failure tags include the exception type; the instrumentation does not export request bodies, exception messages, or stack traces as span tags. Caller/source-location metadata can be included, so treat the trace backend as a destination for application metadata. This restriction applies to TickerQ's span tags: structured `ILogger` events can still contain exception messages and cancellation/skip reasons, and your own job spans or logs may contain additional data.
 
-Metrics, diagnostic log tails, and integration messages serve different purposes. Use traces for execution investigation, metrics for trends and alerts, and [Integrations](/docs/5.x/integrations) for configured messages to operators.
+Metrics, diagnostic log tails, and integration messages serve different purposes. Use traces for execution investigation, metrics for trends and alerts, and [Integrations](/docs/integrations) for configured messages to operators.
 
 ## If telemetry is missing
 

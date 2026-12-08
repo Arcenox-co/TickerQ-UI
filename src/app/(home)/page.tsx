@@ -33,14 +33,14 @@ export default function HomePage() {
           <div>
             <h2 id="storage-heading" className="text-3xl font-semibold tracking-tight sm:text-4xl">Storage and telemetry</h2>
             <p className="mt-5 max-w-md text-base leading-7 text-fd-muted-foreground">Start in memory while developing. For durable workflows, configure persistent storage in the .NET host. SDK workers report results to the scheduler, which keeps the execution history.</p>
-            <Link href="/docs/5.x/getting-started/installation" className={`${linkStyle} mt-6`}>Choose host packages</Link>
+            <Link href="/docs/getting-started/installation" className={`${linkStyle} mt-6`}>Choose host packages</Link>
           </div>
           <div className="divide-y divide-fd-border border-y border-fd-border">
             {[
-              { title: 'Entity Framework Core', text: 'SQL Server, PostgreSQL, MySQL, MariaDB, Oracle, SQLite, CockroachDB, and YugabyteDB', href: '/docs/5.x/entity-framework' },
-              { title: 'MongoDB', text: 'Document-based operational storage', href: '/docs/5.x/mongodb' },
-              { title: 'Redis', text: 'Operational storage and optional caching', href: '/docs/5.x/redis' },
-              { title: 'OpenTelemetry', text: 'Export scheduler traces and runtime metrics to your observability tools', href: '/docs/5.x/opentelemetry' },
+              { title: 'Entity Framework Core', text: 'SQL Server, PostgreSQL, MySQL, MariaDB, Oracle, SQLite, CockroachDB, and YugabyteDB', href: '/docs/entity-framework' },
+              { title: 'MongoDB', text: 'Document-based operational storage', href: '/docs/mongodb' },
+              { title: 'Redis', text: 'Operational storage and optional caching', href: '/docs/redis' },
+              { title: 'OpenTelemetry', text: 'Export scheduler traces and runtime metrics to your observability tools', href: '/docs/opentelemetry' },
             ].map(item => <Link key={item.title} href={item.href} className="group flex items-center justify-between gap-4 py-4"><div><h3 className="font-semibold group-hover:text-teal-700 dark:group-hover:text-teal-400">{item.title}</h3><p className="mt-1 text-sm text-fd-muted-foreground">{item.text}</p></div><ArrowUpRight className="size-4 shrink-0 text-fd-muted-foreground" aria-hidden /></Link>)}
           </div>
         </div>
@@ -62,7 +62,7 @@ export default function HomePage() {
               <a href="https://license.tickerq.net/pricing" className={`${linkStyle} mt-5`}>Compare plans <ArrowUpRight className="size-4" aria-hidden /></a>
             </div>
           </div>
-          <p className="mt-9 border-t border-teal-700/15 pt-5 text-xs leading-5 text-fd-muted-foreground">5.x is source-available under the TickerQ Software License Agreement. Eligibility includes control-group and revenue definitions and is reassessed annually. <Link href="/docs/5.x/getting-started/licensing" className="underline underline-offset-4 hover:text-fd-foreground">Read the licensing guide.</Link></p>
+          <p className="mt-9 border-t border-teal-700/15 pt-5 text-xs leading-5 text-fd-muted-foreground">5.x is source-available under the TickerQ Software License Agreement. Eligibility includes control-group and revenue definitions and is reassessed annually. <Link href="/docs/getting-started/licensing" className="underline underline-offset-4 hover:text-fd-foreground">Read the licensing guide.</Link></p>
         </div>
       </section>
 
@@ -79,8 +79,8 @@ export default function HomePage() {
           </div>
           <div className="flex flex-wrap gap-x-5 gap-y-3">
             <a href="https://github.com/Arcenox-co/TickerQ/releases/latest" className={linkStyle}>Latest release</a>
-            <Link href="/docs/5.x/changelog" className={linkStyle}>Changelog</Link>
-            <Link href="/docs/5.x/getting-started/migration" className={linkStyle}>Upgrade guide</Link>
+            <Link href="/docs/changelog" className={linkStyle}>Changelog</Link>
+            <Link href="/docs/getting-started/migration" className={linkStyle}>Upgrade guide</Link>
           </div>
         </div>
       </section>

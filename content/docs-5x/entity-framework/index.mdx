@@ -9,10 +9,10 @@ Use `TickerQ.EntityFrameworkCore` with one of the [supported databases](#support
 
 | Need | Registration |
 | --- | --- |
-| Commit business data and new jobs together | `UseApplicationDbContext<AppDbContext>(...)` and [StageAsync](/docs/5.x/entity-framework/transactional-scheduling) |
+| Commit business data and new jobs together | `UseApplicationDbContext<AppDbContext>(...)` and [StageAsync](/docs/entity-framework/transactional-scheduling) |
 | Store jobs independently of the business context | `UseTickerQDbContext<TickerQDbContext>(...)` |
 
-Register one operational provider. Redis can be added alongside EF for caching and node coordination; see [Redis with EF Core](/docs/5.x/redis#combine-redis-with-ef-core).
+Register one operational provider. Redis can be added alongside EF for caching and node coordination; see [Redis with EF Core](/docs/redis#combine-redis-with-ef-core).
 
 ## Register your application context
 
@@ -180,9 +180,9 @@ Applications can extend `TimeTickerEntity<TSelf>` and `CronTickerEntity` with th
 
 ## Save jobs with business changes
 
-`StageAsync` supports both time jobs and cron schedules in your application's unit of work. It is available automatically with a scoped application context; no separate enable flag or context argument is required. Read [transactional scheduling](/docs/5.x/entity-framework/transactional-scheduling).
+`StageAsync` supports both time jobs and cron schedules in your application's unit of work. It is available automatically with a scoped application context; no separate enable flag or context argument is required. Read [transactional scheduling](/docs/entity-framework/transactional-scheduling).
 
-For existing databases, replica rollout, stable cron identities, and schema ownership, use the [storage upgrade reference](/docs/5.x/guides/storage-upgrade).
+For existing databases, replica rollout, stable cron identities, and schema ownership, use the [storage upgrade reference](/docs/guides/storage-upgrade).
 
 ## Storage options and startup
 
@@ -192,8 +192,8 @@ For existing databases, replica rollout, stable cron identities, and schema owne
 | `SetDbContextPoolSize(1024)` | Sets the dedicated TickerQ context pool size; does not resize your application's `AddDbContextPool` |
 | `AutoMigrateDatabase()` | Applies existing pending migrations before scheduler initialization |
 | `AddAssistantHistory(...)` | Enables EF-backed chat/proposal history, structured investigations, coordination, and retention services; the tables are already part of the model |
-| `UseLegacyRuntimePartitionAdoption(namespace, epoch, legacyWritersDrained: true)` | Store-builder form of the core [legacy runtime partition adoption](/docs/5.x/guides/storage-upgrade#explicit-legacy-runtime-partition-adoption) option; it is forwarded to the core option, and a conflicting second adoption configuration is rejected |
+| `UseLegacyRuntimePartitionAdoption(namespace, epoch, legacyWritersDrained: true)` | Store-builder form of the core [legacy runtime partition adoption](/docs/guides/storage-upgrade#explicit-legacy-runtime-partition-adoption) option; it is forwarded to the core option, and a conflicting second adoption configuration is rejected |
 
 Execution-log persistence and assistant history are optional runtime features. Their tables, integration settings, node finalization, cluster control, and saved definitions are part of the current mapping even when their dashboard surfaces are not in use. Generate and review the current model instead of copying an older fixed table list.
 
-Concurrent scheduler startup uses stable code-defined cron identities, a unique seed index, and transactional reconciliation. TickerQ runs reconciliation through the context's execution strategy. Configure your EF provider's own transient retry policy when needed; TickerQ does not turn permanent database errors into successful startup. Replicas of the same application must also agree on their [namespace and reconciliation epoch](/docs/5.x/guides/configuration).
+Concurrent scheduler startup uses stable code-defined cron identities, a unique seed index, and transactional reconciliation. TickerQ runs reconciliation through the context's execution strategy. Configure your EF provider's own transient retry policy when needed; TickerQ does not turn permanent database errors into successful startup. Replicas of the same application must also agree on their [namespace and reconciliation epoch](/docs/guides/configuration).

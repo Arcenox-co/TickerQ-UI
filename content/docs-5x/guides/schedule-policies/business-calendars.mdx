@@ -11,7 +11,7 @@ Policies are scoped by `UseApplicationNamespace(...)` and stored by the active p
 The built-in in-memory, Entity Framework Core, MongoDB, and Redis providers support them.
 
 To control what happens when allowed work starts late, read
-[late starts and catch-up](/docs/5.x/guides/schedule-policies/late-starts). That rule works with or
+[late starts and catch-up](/docs/guides/schedule-policies/late-starts). That rule works with or
 without a calendar.
 
 ## Define and seed a policy
@@ -41,7 +41,7 @@ builder.Services.AddTickerQ(options => options
 ```
 
 Seeding runs when startup reconciles, not on every restart. A changed declaration changes the
-[startup fingerprint](/docs/5.x/guides/configuration#reconciliation-epoch), so the next deployment
+[startup fingerprint](/docs/guides/configuration#reconciliation-epoch), so the next deployment
 applies it automatically. Declare a policy before policies that `Require` or `ExceptWhen` it. Seeding
 creates and updates policies but never deletes one; remove an unused policy in the dashboard. An edit
 made in the dashboard to a seeded policy is replaced the next time startup reconciles.
@@ -238,7 +238,7 @@ Open **Policies → Schedule Policies** in the dashboard sidebar.
 
 <DashboardScreenshot name="schedule-policy-preview" alt="Policy preview listing allowed weekday occurrences and blocked weekend occurrences with reasons" caption="The preview explains each blocked occurrence, including blocks that come from a required policy." />
 
-The [AI assistant](/docs/5.x/dashboard/ai-assistant#schedule-policies) can also list policies,
+The [AI assistant](/docs/dashboard/ai-assistant#schedule-policies) can also list policies,
 preview a cron expression against one, and draft a new policy or a change for you to confirm.
 
 Time and cron creation panels select a policy under **Advanced settings → Scheduling**. In the
@@ -252,7 +252,7 @@ would allow them.
 ## Manage policies from code
 
 Inject `ISchedulePolicyManager` to list, create, update, delete, evaluate, and preview policies. See
-the [manager API reference](/docs/5.x/guides/managers#schedule-policy-operations).
+the [manager API reference](/docs/guides/managers#schedule-policy-operations).
 
 ## Storage and deployment
 
@@ -263,5 +263,5 @@ namespace-scoped keys and needs no schema step.
 
 Custom persistence providers must implement `ISchedulePolicyStore`. Without it, schedules that do
 not use policies keep working, while policy operations fail with an explicit error. Read
-[schedule policy storage](/docs/5.x/guides/storage-upgrade#add-schedule-policy-storage) before
+[schedule policy storage](/docs/guides/storage-upgrade#add-schedule-policy-storage) before
 deploying to an existing store.

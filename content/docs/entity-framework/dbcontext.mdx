@@ -15,7 +15,7 @@ opt.AddOperationalStore(ef =>
 });
 ```
 
-`TickerQDbContext` is a non-generic shortcut for `TickerQDbContext<TimeTickerEntity, CronTickerEntity>`. If you use [custom entities](/docs/entity-framework/custom-entities), inherit from the generic version:
+`TickerQDbContext` is a non-generic shortcut for `TickerQDbContext<TimeTickerEntity, CronTickerEntity>`. If you use [custom entities](/docs/legacy/entity-framework/custom-entities), inherit from the generic version:
 
 ```csharp
 public class MyTickerDbContext : TickerQDbContext<MyTimeTicker, MyCronTicker>

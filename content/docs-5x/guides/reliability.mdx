@@ -3,7 +3,7 @@ title: "Runtime reliability"
 description: "Concurrency, leases, recovery, shutdown, and execution guarantees."
 ---
 
-TickerQ coordinates execution through persisted ownership and renewable leases. This reference explains recovery, cancellation, timeouts, shutdown, and the limits of those guarantees. For everyday configuration, start with [scheduler settings](/docs/5.x/guides/scheduler).
+TickerQ coordinates execution through persisted ownership and renewable leases. This reference explains recovery, cancellation, timeouts, shutdown, and the limits of those guarantees. For everyday configuration, start with [scheduler settings](/docs/guides/scheduler).
 
 ## Find the relevant behavior
 
@@ -14,7 +14,7 @@ TickerQ coordinates execution through persisted ownership and renewable leases. 
 | Shutdown and slow work | [Timeouts](#cooperative-in-process-timeouts) · [Drain](#graceful-shutdown--drain) |
 | Store-specific behavior | [Provider capabilities](#provider-reliability-capabilities) · [Cron cache](#ef-core-cron-expression-cache) |
 | Operator actions | [Run now](#run-now--bulk-retry) · [Manager results](#manager-operations-and-committed-results) |
-| Work that was never scheduled | [Promises](/docs/5.x/guides/promises) |
+| Work that was never scheduled | [Promises](/docs/guides/promises) |
 
 ## Configure the scheduler
 
@@ -123,8 +123,8 @@ because the handler never ran.
 
 This replaces the removed process-wide `SkipStaleCronOccurrencesOnStartup(...)` and
 `StaleCronOccurrenceThreshold` settings. Per-schedule rules avoid applying one lateness decision to
-unrelated workloads. See [late starts and catch-up](/docs/5.x/guides/schedule-policies/late-starts) for complete examples and
-[business calendars](/docs/5.x/guides/schedule-policies/business-calendars) for calendar admission.
+unrelated workloads. See [late starts and catch-up](/docs/guides/schedule-policies/late-starts) for complete examples and
+[business calendars](/docs/guides/schedule-policies/business-calendars) for calendar admission.
 
 ## Lease fencing
 
@@ -315,7 +315,7 @@ builder.Services.Configure<Microsoft.Extensions.Hosting.HostOptions>(options =>
 });
 ```
 
-[Integrations](/docs/5.x/integrations) alert delivery drains on shutdown. The alert worker is
+[Integrations](/docs/integrations) alert delivery drains on shutdown. The alert worker is
 registered so that it stops after the scheduler and stale-job recovery, so failures raised while
 they drain are still queued. On stop it accepts no new events and keeps sending the queued ones
 for up to `IntegrationOptions.ShutdownDrainTimeout` (default 10 seconds), bounded by the host's
@@ -324,7 +324,7 @@ still queued when the window closes are discarded and a warning is logged. While
 timeouts, network failures, 408, 429, and 5xx responses; other 4xx responses are not retried.
 Alerts remain best-effort: an exhausted drain window, process crashes, or queue overflow can lose them. Saved
 monitor transitions are persisted and resume after a restart; see
-[delivery guarantees](/docs/5.x/integrations/delivery#delivery-guarantees).
+[delivery guarantees](/docs/integrations/delivery#delivery-guarantees).
 
 Scheduler timing options are validated during `AddTickerQ`: finite positive maintenance
 intervals, a lease at least three times the renewal interval, positive worker/batch counts,
@@ -344,11 +344,11 @@ An attempt keeps its slot across asynchronous I/O and until its delegate actuall
 including a delegate that ignores timeout cancellation. Waiting for a per-function permit,
 waiting between retries, and coordinating child jobs do not occupy an execution slot. Use
 per-function concurrency for a handler-wide limit on this host. See
-[scheduler settings](/docs/5.x/guides/scheduler#choose-the-right-concurrency-control).
+[scheduler settings](/docs/guides/scheduler#choose-the-right-concurrency-control).
 
 ## Run-now & bulk retry
 
-The dashboard can re-run terminal jobs. See the [Dashboard security](/docs/5.x/dashboard/authentication) page for
+The dashboard can re-run terminal jobs. See the [Dashboard security](/docs/dashboard/authentication) page for
 authentication; the execution contract is:
 
 Here `{basePath}` is the dashboard mount path (by default `/tickerq/dashboard`). These are embedded dashboard routes; application code should prefer the manager APIs.
@@ -374,7 +374,7 @@ Neither operation guarantees exactly-once application side effects across retrie
 
 ## Manager operations and committed results
 
-The [manager API reference](/docs/5.x/guides/managers) lists the available operations, identifiers, result semantics, and startup seeding. The details below explain their runtime behavior.
+The [manager API reference](/docs/guides/managers) lists the available operations, identifiers, result semantics, and startup seeding. The details below explain their runtime behavior.
 
 Both managers expose `RunNowAsync` and `RequestCancellationAsync` for running jobs.
 Time tickers also support `CancelAsync` to atomically cancel pending jobs and their pending descendants. Cron also exposes `SetEnabledAsync`

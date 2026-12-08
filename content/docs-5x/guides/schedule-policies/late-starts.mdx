@@ -5,7 +5,7 @@ description: "Decide whether late one-time and recurring work still runs, and wh
 
 Work can start later than scheduled when workers are busy, the store is unavailable, or the
 application restarts. These rules decide whether that late work is still useful. They work with or
-without a [business calendar](/docs/5.x/guides/schedule-policies/business-calendars).
+without a [business calendar](/docs/guides/schedule-policies/business-calendars).
 
 The two features answer separate questions:
 
@@ -94,6 +94,6 @@ shows them in the root step's **Scheduling** section.
 `SkipStaleCronOccurrencesOnStartup(...)` and `StaleCronOccurrenceThreshold` were removed. They
 applied one lateness decision to every cron in the process. Set `WhenMissed(SkipAfter(...))` on each
 cron that should not run late instead. See the
-[storage upgrade reference](/docs/5.x/guides/storage-upgrade#removed-stale-occurrence-options) for
-a before-and-after example, and [runtime reliability](/docs/5.x/guides/reliability#late-start-and-cron-catch-up)
+[storage upgrade reference](/docs/guides/storage-upgrade#removed-stale-occurrence-options) for
+a before-and-after example, and [runtime reliability](/docs/guides/reliability#late-start-and-cron-catch-up)
 for how this fits with recovery and leases.

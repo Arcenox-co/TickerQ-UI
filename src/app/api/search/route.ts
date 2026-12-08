@@ -1,5 +1,5 @@
 import { documentationSources } from '@/lib/source';
-import { isDocsVersion } from '@/lib/docs-versions';
+import { currentDocsVersion, isDocsVersion } from '@/lib/docs-versions';
 import { createFromSource } from 'fumadocs-core/search/server';
 
 const searches = {
@@ -8,7 +8,7 @@ const searches = {
 };
 
 export async function GET(request: Request) {
-  const version = new URL(request.url).searchParams.get('version') ?? 'legacy';
+  const version = new URL(request.url).searchParams.get('version') ?? currentDocsVersion;
   if (!isDocsVersion(version)) return Response.json({ error: 'Unknown documentation version.' }, { status: 400 });
   return searches[version].GET(request);
 }

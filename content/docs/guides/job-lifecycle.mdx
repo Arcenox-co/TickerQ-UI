@@ -57,7 +57,7 @@ public async Task SendInvoice(TickerFunctionContext<InvoicePayload> context, Can
 }
 ```
 
-See [Configuration — Serialization](/docs/guides/configuration#serialization) for how payloads are encoded.
+See [Configuration — Serialization](/docs/legacy/guides/configuration#serialization) for how payloads are encoded.
 
 ---
 
@@ -102,4 +102,4 @@ The occurrence is marked `Skipped` if another instance of the same cron job is a
 
 Each CronTicker execution creates a `CronTickerOccurrenceEntity` that tracks that individual run — its status, execution time, elapsed time, and retry count. The parent `CronTickerEntity` holds the schedule; occurrences hold the execution history.
 
-See [API Reference — Entities](/docs/api-reference/entities) for the full property list.
+See [API Reference — Entities](/docs/legacy/api-reference/entities) for the full property list.
