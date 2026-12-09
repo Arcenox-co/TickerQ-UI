@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowRight, ArrowUpRight, Package, ShieldCheck } from 'lucide-react';
+import { CompanyLogos } from './_components/company-logos';
+import { publishedCompanies } from '@/lib/company-logos';
 import { HomeHeroSection } from './_components/home-hero';
 import { WorkflowExample } from './_components/workflow-example';
 import { HomeCapabilities } from './_components/home-capabilities';
@@ -20,10 +22,14 @@ export const metadata: Metadata = {
 
 const linkStyle = 'inline-flex items-center gap-1.5 text-sm font-semibold text-teal-700 underline-offset-4 hover:underline dark:text-teal-400';
 
-export default function HomePage() {
+export const dynamic = 'force-dynamic';
+
+export default async function HomePage() {
+  const companies = await publishedCompanies().catch(() => []);
   return (
     <>
       <HomeHeroSection />
+      <CompanyLogos initial={companies} />
       <WorkflowExample />
       <ExecutionExamples />
       <HomeCapabilities />
