@@ -1,10 +1,11 @@
-import { publishedCompanies } from '@/lib/company-logos';
+import { companyShowcase } from '@/lib/company-logos';
 
-export async function GET() {
+export async function GET(request: Request) {
   const headers = { 'Cache-Control': 'no-store' };
   try {
-    return Response.json(await publishedCompanies(), { headers });
+    const data = await companyShowcase();
+    return Response.json(new URL(request.url).searchParams.get('summary') === 'true' ? data : data.companies, { headers });
   } catch {
-    return Response.json([], { status: 503, headers });
+    return Response.json(null, { status: 503, headers });
   }
 }
