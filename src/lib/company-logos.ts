@@ -1,6 +1,6 @@
 export type CompanyLogo = { id: string; name: string; websiteUrl?: string };
-export type CompanyShowcase = { registeredCompanyCount: number | null; companies: CompanyLogo[] };
-export const emptyShowcase: CompanyShowcase = { registeredCompanyCount: null, companies: [] };
+export type CompanyShowcase = { registeredOrganizationCount: number | null; registeredCompanyCount: number | null; companies: CompanyLogo[] };
+export const emptyShowcase: CompanyShowcase = { registeredOrganizationCount: null, registeredCompanyCount: null, companies: [] };
 
 export const isPublicationId = (value: unknown): value is string =>
   typeof value === 'string' && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(value);
@@ -25,6 +25,10 @@ function websiteLink(value: unknown): string | undefined {
   } catch { /* A logo can still be displayed without a usable link. */ }
 }
 
+function registrationCount(value: unknown): number | null {
+  return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 ? value : null;
+}
+
 export function parseCompanyShowcase(data: unknown): CompanyShowcase {
   const summary = data !== null && typeof data === 'object' && 'companies' in data ? data : null;
   // A portal running the previous release returns the original logo array.
@@ -32,8 +36,11 @@ export function parseCompanyShowcase(data: unknown): CompanyShowcase {
   if (!Array.isArray(rows)) throw new Error('Invalid company list');
   const companies = rows.filter(row => isPublicationId(row?.id) && typeof row.name === 'string' && row.name.trim())
     .map(({ id, name, websiteUrl }) => ({ id, name, websiteUrl: websiteLink(websiteUrl) }));
-  const count = summary && 'registeredCompanyCount' in summary ? summary.registeredCompanyCount : null;
-  return { registeredCompanyCount: typeof count === 'number' && Number.isSafeInteger(count) && count >= 0 ? count : null, companies };
+  return {
+    registeredOrganizationCount: registrationCount(summary && 'registeredOrganizationCount' in summary && summary.registeredOrganizationCount),
+    registeredCompanyCount: registrationCount(summary && 'registeredCompanyCount' in summary && summary.registeredCompanyCount),
+    companies,
+  };
 }
 
 export async function companyShowcase(): Promise<CompanyShowcase> {
