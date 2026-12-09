@@ -12,7 +12,11 @@ export function CompanyLogos({ initial }: { initial: CompanyShowcase }) {
   const [reducedMotion, setReducedMotion] = useState(true);
   const viewport = useRef<HTMLDivElement>(null);
   const group = useRef<HTMLUListElement>(null);
-  const { companies, registeredCompanyCount } = showcase;
+  const { companies, registeredOrganizationCount, registeredCompanyCount } = showcase;
+  const count = registeredOrganizationCount ?? registeredCompanyCount;
+  const label = registeredOrganizationCount !== null
+    ? (count === 1 ? 'Registered organization' : 'Registered organizations')
+    : (count === 1 ? 'Registered company' : 'Registered companies');
 
   useEffect(() => {
     let controller: AbortController | undefined;
@@ -81,7 +85,7 @@ export function CompanyLogos({ initial }: { initial: CompanyShowcase }) {
     return () => cancelAnimationFrame(frame);
   }, [loop, paused, companies.length]);
 
-  if (!companies.length && registeredCompanyCount === null) return null;
+  if (!companies.length && count === null) return null;
   function removeImage(id: string) {
     setShowcase(current => ({ ...current, companies: current.companies.filter(logo => logo.id !== id) }));
   }
@@ -89,9 +93,9 @@ export function CompanyLogos({ initial }: { initial: CompanyShowcase }) {
     <div className={styles.strip}>
       <h2 id="company-logos-title" className="sr-only">Companies using TickerQ</h2>
       <div className={styles.metric}>
-        {registeredCompanyCount !== null ? <>
-          <strong>{registeredCompanyCount.toLocaleString('en-US')}</strong>
-          <span>{registeredCompanyCount === 1 ? 'Registered company' : 'Registered companies'}</span>
+        {count !== null ? <>
+          <strong>{count.toLocaleString('en-US')}</strong>
+          <span>{label}</span>
         </> : <span>Companies using TickerQ</span>}
       </div>
       {companies.length > 0 && <div className={styles.slider}>
